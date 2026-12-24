@@ -521,7 +521,22 @@ export const AboutModal: React.FC<{ onClose: () => void; onOpenTutorial: () => v
           <div style={{ padding: '14px 16px', background: 'var(--m3-surface-high)', border: '1px solid var(--m3-outline-variant)', borderRadius: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div><strong>Built in Rust:</strong> Core pixel compositing, 27 blend modes, Gaussian blur, and Content-Aware Fill are compiled from Rust to WebAssembly ({wasm.loaded ? `${(wasm.binaryBytes / 1024).toFixed(1)} KB .wasm active` : 'WASM32'}).</div>
             <div><strong>Written 100% with AI:</strong> This software was written 100% with AI, with zero ads, zero accounts, and zero AI image-generation bloat inside the editor.</div>
+            <div>
+              <strong>Open Source:</strong> PixlEdit is free and open source on GitHub — inspect the code, report issues, or fork it anytime.
+            </div>
           </div>
+
+          <a
+            href="https://github.com/Violet-ZIP/pixledit"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ps-btn tonal"
+            style={{ textDecoration: 'none', justifyContent: 'center', padding: '9px 14px', width: '100%' }}
+          >
+            <GoogleIcon name="code" size={16} />
+            View Open Source Repo on GitHub
+            <GoogleIcon name="open_in_new" size={14} />
+          </a>
         </div>
         <div className="ps-modal-footer">
           <button className="ps-btn" onClick={() => { onClose(); onOpenTutorial(); }}>Open Tutorial</button>
