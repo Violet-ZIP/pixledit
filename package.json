@@ -1,0 +1,26 @@
+{
+  "name": "pixledit",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PixlEdit — Built in Rust (WASM), Written 100% with AI, Windows 10 + Classic OS Themes & Photoshop LARP Mode.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:wasm": "cd rust-wasm && cargo build --target wasm32-unknown-unknown --release && mkdir -p ../public && cp target/wasm32-unknown-unknown/release/pixledit_wasm.wasm ../public/pixledit_engine.wasm",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "ag-psd": "^29.0.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

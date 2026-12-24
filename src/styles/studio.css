@@ -1,0 +1,2148 @@
+/* ============================================================================
+   PixlEdit — Unified Material Design 3 Dark Studio Stylesheet
+   Crafted with strict 3-size body typography, crisp tonal surface hierarchy,
+   zero competing legacy overrides, and rock-solid Fast & Minimal visual modes.
+   ============================================================================ */
+
+/* ------------------- 1. MATERIAL YOU DARK COLOR SCHEMES ------------------- */
+:root,
+[data-accent="blue"] {
+  --m3-primary: #9cc2ff;
+  --m3-on-primary: #04255c;
+  --m3-primary-container: #1f5394;
+  --m3-on-primary-container: #f0f6ff;
+  --m3-primary-border: rgba(156, 194, 255, 0.68);
+  --m3-surface: #0e1015;
+  --m3-surface-low: #14171f;
+  --m3-surface-container: #1a1e28;
+  --m3-surface-high: #242938;
+  --m3-surface-highest: #31384c;
+  --m3-outline: #485066;
+  --m3-outline-variant: #272d3b;
+}
+
+[data-accent="violet"] {
+  --m3-primary: #d8c5ff;
+  --m3-on-primary: #2d1463;
+  --m3-primary-container: #593ca0;
+  --m3-on-primary-container: #f7f2ff;
+  --m3-primary-border: rgba(216, 197, 255, 0.68);
+  --m3-surface: #110f16;
+  --m3-surface-low: #17141f;
+  --m3-surface-container: #1e1a28;
+  --m3-surface-high: #292438;
+  --m3-surface-highest: #37304b;
+  --m3-outline: #4e4564;
+  --m3-outline-variant: #2c273a;
+}
+
+[data-accent="emerald"] {
+  --m3-primary: #7ee39b;
+  --m3-on-primary: #003312;
+  --m3-primary-container: #1a6637;
+  --m3-on-primary-container: #ecfff1;
+  --m3-primary-border: rgba(126, 227, 155, 0.68);
+  --m3-surface: #0d120f;
+  --m3-surface-low: #131a16;
+  --m3-surface-container: #19221d;
+  --m3-surface-high: #233029;
+  --m3-surface-highest: #2e4037;
+  --m3-outline: #42564b;
+  --m3-outline-variant: #243129;
+}
+
+[data-accent="rose"] {
+  --m3-primary: #ffbfd2;
+  --m3-on-primary: #540c2c;
+  --m3-primary-container: #8f3056;
+  --m3-on-primary-container: #fff2f6;
+  --m3-primary-border: rgba(255, 191, 210, 0.68);
+  --m3-surface: #150f12;
+  --m3-surface-low: #1d1519;
+  --m3-surface-container: #241b20;
+  --m3-surface-high: #32252c;
+  --m3-surface-highest: #41313a;
+  --m3-outline: #5a444f;
+  --m3-outline-variant: #34262d;
+}
+
+[data-accent="amber"] {
+  --m3-primary: #ffca5c;
+  --m3-on-primary: #362300;
+  --m3-primary-container: #785408;
+  --m3-on-primary-container: #fff8e6;
+  --m3-primary-border: rgba(255, 202, 92, 0.68);
+  --m3-surface: #13110c;
+  --m3-surface-low: #1b1711;
+  --m3-surface-container: #221e16;
+  --m3-surface-high: #302a1f;
+  --m3-surface-highest: #3f3728;
+  --m3-outline: #584d3b;
+  --m3-outline-variant: #322c21;
+}
+
+[data-accent="cyan"] {
+  --m3-primary: #63e3f5;
+  --m3-on-primary: #003037;
+  --m3-primary-container: #0e6675;
+  --m3-on-primary-container: #ebfcff;
+  --m3-primary-border: rgba(99, 227, 245, 0.68);
+  --m3-surface: #0c1214;
+  --m3-surface-low: #121a1d;
+  --m3-surface-container: #182226;
+  --m3-surface-high: #223036;
+  --m3-surface-highest: #2d3f47;
+  --m3-outline: #42565e;
+  --m3-outline-variant: #233136;
+}
+
+/* ------------------- 2. SEMANTIC TOKENS & TYPOGRAPHIC SCALE ------------------- */
+:root {
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ps-chrome: var(--m3-surface-low);
+  --ps-panel: var(--m3-surface-container);
+  --ps-panel-dark: var(--m3-surface-low);
+  --ps-tab-bar: var(--m3-surface-high);
+  --ps-recessed: var(--m3-surface);
+  --ps-canvas-well: #090b0f;
+  --ps-border-dark: var(--m3-outline-variant);
+  --ps-selected-tool: var(--m3-primary-container);
+  --ps-selected-row: var(--m3-primary-container);
+  --ps-accent: var(--m3-primary);
+  --ps-accent-hover: var(--m3-on-primary-container);
+
+  /* High-contrast WCAG AA text tokens */
+  --ps-text: #f0f2f7;
+  --ps-text-dim: #a4abbb;
+  --ps-danger: #f28b82;
+  --ps-danger-bg: #541a20;
+  --ps-danger-border: #8c2d36;
+
+  /* Strict 3-size body scale */
+  --text-heading: 18px;
+  --text-body: 14px;
+  --text-sm: 13px;
+
+  /* Intentional radius hierarchy (not one radius on everything) */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  --win-radius: 14px;
+  --win-border: var(--m3-outline-variant);
+  --win-shadow: 0 12px 28px rgba(0, 0, 0, 0.46);
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --checker-sz: 16px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-checker="small"] { --checker-sz: 10px; }
+[data-checker="medium"] { --checker-sz: 16px; }
+[data-checker="large"] { --checker-sz: 28px; }
+
+/* Shadow toggle (clean & layout-safe!) */
+[data-shadows="false"] {
+  --win-shadow: none;
+  --card-shadow: none;
+}
+
+/* ------------------- 3. RESET & BASE ------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  background: var(--m3-surface);
+  color: var(--ps-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible, consistent keyboard focus rings across all interactive controls */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--m3-primary);
+  outline-offset: 2px;
+}
+
+/* Explicit brisk transitions ONLY when transitions enabled */
+[data-transitions="true"] .ps-btn,
+[data-transitions="true"] .ps-menu-btn,
+[data-transitions="true"] .ps-icon-btn,
+[data-transitions="true"] .ps-tool-btn,
+[data-transitions="true"] .ps-rail-btn,
+[data-transitions="true"] .ps-dropdown-item,
+[data-transitions="true"] .px-media-card,
+[data-transitions="true"] .px-starter-tile,
+[data-transitions="true"] .px-m3-color-pill,
+[data-transitions="true"] .ps-layer-row {
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------- 4. SKELETON LOADERS ------------------- */
+@keyframes m3SkeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.px-skeleton {
+  display: inline-block;
+  background-color: var(--m3-surface-high);
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+
+[data-transitions="true"] .px-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--m3-surface-high) 0%,
+    var(--m3-surface-highest) 50%,
+    var(--m3-surface-high) 100%
+  );
+  background-size: 220% 100%;
+  animation: m3SkeletonShimmer 1.45s ease-in-out infinite;
+}
+
+/* ------------------- 5. APP SHELL & SINGLE-LINE TOP BAR ------------------- */
+.ps-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--m3-surface);
+  color: var(--ps-text);
+  overflow: hidden;
+}
+
+.ps-menubar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 14px;
+  background: var(--m3-surface-low);
+  border-bottom: 1px solid var(--m3-outline-variant);
+  flex-shrink: 0;
+  z-index: 80;
+  gap: 12px;
+}
+
+.ps-menubar-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ps-menubar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ps-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 12px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ps-text);
+  white-space: nowrap;
+}
+
+.ps-menu-trigger {
+  position: relative;
+}
+
+.ps-menu-btn {
+  background: transparent;
+  border: none;
+  color: var(--ps-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ps-menu-btn:hover,
+.ps-menu-btn.open {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+/* ------------------- 6. DROPDOWNS & RIGHT-CLICK CONTEXT MENUS ------------------- */
+.ps-dropdown,
+.ps-context-menu,
+.ps-tool-flyout {
+  background: var(--m3-surface-high);
+  border: 1px solid var(--m3-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--win-shadow);
+  padding: 6px;
+  color: var(--ps-text);
+}
+
+.ps-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 264px;
+  max-height: 78vh;
+  overflow-y: auto;
+  z-index: 250;
+}
+
+.ps-context-menu {
+  position: fixed;
+  min-width: 244px;
+  max-height: 80vh;
+  overflow-y: auto;
+  z-index: 400;
+}
+
+.ps-ctx-custom {
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-md);
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-outline-variant);
+}
+
+.ps-dropdown-item,
+.ps-tool-flyout-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--ps-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  padding: 7px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+}
+
+.ps-dropdown-item:hover:not(:disabled),
+.ps-tool-flyout-item:hover,
+.ps-tool-flyout-item.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+.ps-dropdown-item:disabled {
+  color: var(--ps-text-dim);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ps-shortcut {
+  font-size: 12px;
+  color: var(--ps-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-dropdown-item:hover:not(:disabled) .ps-shortcut {
+  color: var(--m3-on-primary-container);
+  opacity: 0.85;
+}
+
+.ps-dropdown-sep {
+  height: 1px;
+  background: var(--m3-outline-variant);
+  margin: 6px 8px;
+}
+
+.ps-dropdown-section {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--m3-primary);
+  padding: 6px 12px 3px;
+}
+
+/* ------------------- 7. TOOL OPTIONS BAR ------------------- */
+.ps-options-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 5px 14px;
+  background: var(--m3-surface-low);
+  border-bottom: 1px solid var(--m3-outline-variant);
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-shrink: 0;
+  z-index: 40;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+
+.ps-opt-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--m3-outline-variant);
+  flex-shrink: 0;
+}
+
+.ps-opt-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ps-text);
+  flex-shrink: 0;
+}
+
+.ps-opt-label {
+  color: var(--ps-text-dim);
+  font-size: var(--text-sm);
+}
+
+/* Material 3 Color Swatch Pill (replaces raw browser color boxes) */
+.px-color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--m3-outline);
+  background: var(--m3-surface);
+  color: var(--ps-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.px-color-pill:hover,
+.px-color-pill.open {
+  border-color: var(--m3-primary);
+  background: var(--m3-surface-high);
+}
+
+.px-color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+/* ------------------- 8. BUTTONS, INPUTS & CONTROLS ------------------- */
+.ps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--m3-surface-high);
+  border: 1px solid var(--m3-outline-variant);
+  color: var(--ps-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ps-btn:hover:not(:disabled) {
+  background: var(--m3-surface-highest);
+  border-color: var(--m3-primary-border);
+  color: #ffffff;
+}
+
+.ps-btn.primary {
+  background: var(--m3-primary);
+  border-color: var(--m3-primary);
+  color: var(--m3-on-primary);
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  padding: 7px 18px;
+}
+
+.ps-btn.primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.ps-btn.tonal {
+  background: var(--m3-primary-container);
+  border-color: var(--m3-primary-border);
+  color: var(--m3-on-primary-container);
+  font-weight: 600;
+}
+
+.ps-btn.tonal:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.ps-btn.danger {
+  background: var(--ps-danger-bg);
+  border-color: var(--ps-danger-border);
+  color: #ffdada;
+  font-weight: 600;
+}
+
+.ps-btn.danger:hover:not(:disabled) {
+  background: #6c2028;
+}
+
+.ps-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ps-icon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ps-text);
+  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ps-icon-btn:hover:not(:disabled) {
+  background: var(--m3-surface-highest);
+  color: var(--m3-primary);
+}
+
+.ps-icon-btn.active {
+  background: var(--m3-primary-container);
+  border-color: var(--m3-primary);
+  color: var(--m3-on-primary-container);
+}
+
+.ps-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ps-input,
+.ps-select,
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  background: var(--m3-surface);
+  border: 1px solid var(--m3-outline);
+  border-radius: 10px;
+  color: var(--ps-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  outline: none;
+}
+
+.ps-input,
+.ps-select {
+  height: 32px;
+  padding: 4px 10px;
+}
+
+.ps-options-bar .ps-input,
+.ps-options-bar .ps-select {
+  height: 28px;
+  padding: 2px 8px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--m3-primary);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--m3-surface-highest);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--m3-primary);
+  border: 2px solid var(--m3-on-primary);
+  cursor: pointer;
+}
+
+/* ------------------- 9. STUDIO WORKSPACE LAYOUT ------------------- */
+.ps-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--m3-surface);
+}
+
+/* Left Vertical Toolbox */
+.ps-toolbox {
+  width: 50px;
+  background: var(--m3-surface-low);
+  border-right: 1px solid var(--m3-outline-variant);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px 8px;
+  flex-shrink: 0;
+  z-index: 35;
+}
+
+.ps-toolbox-top-grip {
+  width: 100%;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ps-text-dim);
+  font-size: 10px;
+  border-bottom: 1px solid var(--m3-outline-variant);
+  margin-bottom: 4px;
+}
+
+.ps-tools-list {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.ps-tools-list::-webkit-scrollbar { display: none; }
+
+.ps-tool-btn {
+  position: relative;
+  width: 36px;
+  height: 34px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ps-text);
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ps-tool-btn:hover {
+  background: var(--m3-surface-highest);
+  color: var(--m3-primary);
+}
+
+.ps-tool-btn.active {
+  background: var(--m3-primary-container);
+  border-color: var(--m3-primary);
+  color: var(--m3-on-primary-container);
+  box-shadow: inset 0 0 0 1px var(--m3-primary-border);
+}
+
+.ps-tool-triangle {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-bottom: 4px solid var(--ps-text-dim);
+}
+
+.ps-tool-flyout {
+  position: fixed;
+  min-width: 210px;
+  z-index: 350;
+}
+
+.ps-toolbox-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--m3-outline-variant);
+  flex-shrink: 0;
+}
+
+.ps-fgbg-box { position: relative; width: 32px; height: 32px; }
+
+.ps-swatch-sq {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  border: 1.5px solid #ffffff;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px var(--m3-surface);
+  cursor: pointer;
+}
+.ps-swatch-sq.fg { top: 2px; left: 1px; z-index: 2; }
+.ps-swatch-sq.bg { bottom: 1px; right: 1px; }
+
+.ps-swap-mini {
+  position: absolute; top: -2px; right: -1px; width: 12px; height: 12px;
+  border: none; background: transparent; color: var(--ps-text-dim); font-size: 10px; padding: 0; cursor: pointer; line-height: 1;
+}
+.ps-reset-mini {
+  position: absolute; bottom: 0; left: 0; width: 12px; height: 12px;
+  border: none; background: transparent; padding: 0; cursor: pointer;
+}
+
+/* Center Column */
+.ps-center-col {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ps-canvas-well);
+  overflow: hidden;
+}
+
+.ps-doc-tabs {
+  display: flex;
+  align-items: flex-end;
+  height: 36px;
+  background: var(--m3-surface-low);
+  border-bottom: 1px solid var(--m3-outline-variant);
+  padding: 4px 8px 0;
+  gap: 4px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.ps-doc-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 14px;
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-outline-variant);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  color: var(--ps-text-dim);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ps-doc-tab:hover { color: var(--ps-text); }
+
+.ps-doc-tab.active {
+  background: var(--ps-canvas-well);
+  color: var(--m3-primary);
+  border-color: var(--m3-outline);
+  border-top: 2px solid var(--m3-primary);
+  font-weight: 600;
+  height: 31px;
+  margin-bottom: -1px;
+}
+
+.ps-doc-tab-close {
+  background: transparent;
+  border: none;
+  color: var(--ps-text-dim);
+  cursor: pointer;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+}
+.ps-doc-tab-close:hover {
+  background: var(--m3-surface-highest);
+  color: var(--ps-text);
+}
+
+.ps-canvas-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: var(--ps-canvas-well);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  contain: layout style paint;
+}
+
+.ps-canvas-viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.checkerboard-bg {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #cccccc 25%, transparent 25%),
+    linear-gradient(-45deg, #cccccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #cccccc 75%),
+    linear-gradient(-45deg, transparent 75%, #cccccc 75%);
+  background-size: var(--checker-sz) var(--checker-sz);
+  background-position: 0 0, 0 calc(var(--checker-sz) / 2), calc(var(--checker-sz) / 2) calc(var(--checker-sz) / -2), calc(var(--checker-sz) / -2) 0;
+}
+
+.ps-canvas-action-pill {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  z-index: 45;
+  font-size: var(--text-sm);
+}
+
+/* Status Bar */
+.ps-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 14px;
+  background: var(--m3-surface-low);
+  border-top: 1px solid var(--m3-outline-variant);
+  color: var(--ps-text-dim);
+  font-size: var(--text-sm);
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+.ps-status-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ps-zoom-box {
+  background: var(--m3-surface-high);
+  border: 1px solid var(--m3-outline-variant);
+  color: var(--ps-text);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ps-zoom-box:hover {
+  border-color: var(--m3-primary);
+}
+
+/* ------------------- 10. RIGHT ICON RAIL & STUDIO DOCK ------------------- */
+.ps-icon-rail {
+  width: 42px;
+  background: var(--m3-surface-low);
+  border-left: 1px solid var(--m3-outline-variant);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+  gap: 4px;
+  flex-shrink: 0;
+  z-index: 30;
+  contain: layout style paint;
+}
+
+.ps-rail-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ps-text-dim);
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ps-rail-btn:hover {
+  background: var(--m3-surface-highest);
+  color: var(--m3-primary);
+}
+.ps-rail-btn.active {
+  background: var(--m3-primary-container);
+  border-color: var(--m3-primary);
+  color: var(--m3-on-primary-container);
+}
+
+.ps-right-dock {
+  width: 300px;
+  background: var(--m3-surface-low);
+  border-left: 1px solid var(--m3-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  flex-shrink: 0;
+  z-index: 25;
+}
+
+.ps-left-dock {
+  width: 292px;
+  background: var(--m3-surface-low);
+  border-right: 1px solid var(--m3-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  flex-shrink: 0;
+  z-index: 25;
+}
+
+.ps-bottom-dock {
+  height: 215px;
+  background: var(--m3-surface-low);
+  border-top: 1px solid var(--m3-outline-variant);
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  flex-shrink: 0;
+  z-index: 25;
+}
+
+.ps-bottom-dock .win-module.is-docked {
+  border-bottom: none;
+  border-right: 1px solid var(--m3-outline-variant);
+}
+
+/* Paint.NET-style Dock Drop-Zone Preview Overlay while dragging a module */
+.px-dock-drop-preview {
+  position: fixed;
+  z-index: 420;
+  pointer-events: none;
+  background: rgba(156, 194, 255, 0.14);
+  border: 2px dashed var(--m3-primary);
+  border-radius: var(--radius-lg);
+  color: var(--m3-on-primary-container);
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.px-dock-drop-preview.is-left {
+  left: 56px;
+  top: 94px;
+  bottom: 38px;
+  width: 240px;
+}
+
+.px-dock-drop-preview.is-right {
+  right: 48px;
+  top: 94px;
+  bottom: 38px;
+  width: 260px;
+}
+
+.px-dock-drop-preview.is-bottom {
+  left: 60px;
+  right: 54px;
+  bottom: 38px;
+  height: 170px;
+  flex-direction: row;
+}
+
+/* Draggable Studio Module Windows (clean hairline docking, floating cards on drag!) */
+.win-surface,
+.ps-modal,
+.ps-floating-dialog,
+.px-draggable-dialog {
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-outline-variant);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--win-shadow);
+  color: var(--ps-text);
+}
+
+.win-module {
+  display: flex;
+  flex-direction: column;
+  background: var(--m3-surface-container);
+  overflow: hidden;
+  min-height: 0;
+  position: relative;
+}
+
+.win-module.is-docked {
+  border-bottom: 1px solid var(--m3-outline-variant);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.win-module.is-floating {
+  border: 1px solid var(--m3-primary-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--win-shadow);
+}
+
+.win-titlebar,
+.ps-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 0 12px;
+  background: var(--m3-surface-high);
+  color: var(--ps-text);
+  border-bottom: 1px solid var(--m3-outline-variant);
+  flex-shrink: 0;
+}
+
+.win-titlebar {
+  cursor: grab;
+  padding: 0 8px 0 10px;
+}
+.win-titlebar:active { cursor: grabbing; }
+
+.win-titlebar-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.win-title-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ps-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-caption-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.win-cap-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ps-text-dim);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.win-cap-btn:hover {
+  background: var(--m3-surface-highest);
+  color: var(--ps-text);
+}
+.win-cap-btn.close:hover {
+  background: var(--ps-danger-bg);
+  color: #ffdada;
+}
+
+.win-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.win-resize-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  z-index: 5;
+  background: linear-gradient(135deg, transparent 50%, var(--m3-outline) 50%, var(--m3-outline) 64%, transparent 64%, transparent 76%, var(--m3-outline) 76%);
+  border-bottom-right-radius: var(--radius-lg);
+}
+
+.ps-panel-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 0 10px;
+  background: var(--m3-surface-high);
+  border-bottom: 1px solid var(--m3-outline-variant);
+}
+
+.ps-panel-tab-list {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ps-panel-tab {
+  background: transparent;
+  border: none;
+  color: var(--ps-text-dim);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ps-panel-tab:hover {
+  color: var(--ps-text);
+  background: var(--m3-surface-highest);
+}
+.ps-panel-tab.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--m3-primary-border);
+}
+
+/* Adjustments & Layers */
+.ps-adj-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 8px 10px 10px;
+}
+
+.ps-adj-icon-btn {
+  height: 34px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--ps-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ps-adj-icon-btn:hover {
+  background: var(--m3-primary-container);
+  border-color: var(--m3-primary-border);
+  color: var(--m3-on-primary-container);
+}
+
+.ps-layer-filter-row,
+.ps-layer-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--m3-outline-variant);
+  background: var(--m3-surface-container);
+}
+
+.ps-layer-filter-row {
+  justify-content: space-between;
+}
+
+.ps-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 5px 8px;
+  margin: 3px 6px;
+  border-radius: 11px;
+  cursor: pointer;
+  color: var(--ps-text);
+}
+.ps-layer-row:hover {
+  background: var(--m3-surface-high);
+}
+.ps-layer-row.active,
+.ps-layer-row.selected {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+.ps-layer-thumb {
+  width: 38px;
+  height: 28px;
+  border: 1px solid var(--m3-outline);
+  border-radius: 6px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ps-layer-thumb.ring {
+  outline: 2px solid var(--m3-primary);
+}
+
+.ps-layers-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 38px;
+  padding: 0 8px;
+  background: var(--m3-surface-low);
+  border-top: 1px solid var(--m3-outline-variant);
+  flex-shrink: 0;
+}
+
+.ps-timeline-dock {
+  height: 152px;
+  background: var(--m3-surface-container);
+  border-top: 1px solid var(--m3-outline-variant);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* ------------------- 11. MODALS & DRAGGABLE WINDOWS ------------------- */
+.ps-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 12, 0.64);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 260;
+}
+
+.ps-modal {
+  width: 490px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 36px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-color: var(--m3-primary-border);
+}
+
+.ps-modal-header {
+  padding: 0 16px;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.ps-modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: var(--text-sm);
+}
+
+.ps-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  background: var(--m3-surface-low);
+  border-top: 1px solid var(--m3-outline-variant);
+}
+
+.ps-floating-dialog {
+  position: fixed;
+  top: 76px;
+  right: 320px;
+  width: 340px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 190;
+  border-color: var(--m3-primary-border);
+}
+
+.px-draggable-dialog {
+  position: fixed;
+  z-index: 320;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 48px);
+  border-color: var(--m3-primary-border);
+}
+
+/* ------------------- 12. HOME WORKSPACE (STUDIO DARKROOM + PROPORTION STARTERS) ------------------- */
+.px-landing-hub {
+  flex: 1;
+  position: relative;
+  overflow-y: auto;
+  background: var(--m3-surface);
+  color: var(--ps-text);
+  padding: 36px 44px 64px;
+}
+
+.px-home-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.px-home-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--m3-outline-variant);
+}
+
+.px-home-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.6vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--ps-text);
+}
+
+.px-home-subtitle {
+  margin: 10px 0 0;
+  font-size: var(--text-body);
+  color: var(--ps-text-dim);
+  max-width: 60ch;
+  line-height: 1.5;
+}
+
+.px-home-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.px-home-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ps-text-dim);
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.px-home-link-btn:hover {
+  background: var(--m3-surface-high);
+  color: var(--ps-text);
+}
+
+/* Visual Aspect-Ratio Canvas Starters — shows actual canvas proportion on each option! */
+.px-starter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.px-starter-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--m3-outline-variant);
+  background: var(--m3-surface-low);
+  color: var(--ps-text);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  min-height: 132px;
+}
+
+.px-starter-tile:hover {
+  background: var(--m3-surface-container);
+  border-color: var(--m3-primary);
+}
+
+.px-starter-frame-stage {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.px-starter-frame {
+  border: 1.5px solid var(--m3-primary);
+  background: var(--m3-primary-container);
+  border-radius: 4px;
+  opacity: 0.9;
+}
+
+.px-starter-tile:hover .px-starter-frame {
+  opacity: 1;
+}
+
+.px-home-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.px-home-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ps-text);
+}
+
+.px-home-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--m3-surface-low);
+  border: 1px solid var(--m3-outline-variant);
+  border-radius: var(--radius-md);
+  padding: 4px 12px;
+}
+
+.px-home-search input {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  width: 220px;
+  font-size: var(--text-sm);
+}
+
+.px-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  gap: 18px;
+}
+
+.px-media-card {
+  background: var(--m3-surface-low);
+  border: 1px solid var(--m3-outline-variant);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--card-shadow);
+  contain: layout style paint;
+}
+
+.px-media-card:hover {
+  border-color: var(--m3-primary);
+  background: var(--m3-surface-container);
+}
+
+.px-media-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background-color: #161921;
+  background-image:
+    linear-gradient(45deg, #1f2430 25%, transparent 25%),
+    linear-gradient(-45deg, #1f2430 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1f2430 75%),
+    linear-gradient(-45deg, transparent 75%, #1f2430 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.px-media-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.px-media-meta {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.px-empty-vault {
+  padding: 44px 24px;
+  text-align: center;
+  background: var(--m3-surface-low);
+  border: 1px dashed var(--m3-outline);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ------------------- 13. MATERIAL YOU COLOR SWATCHES & ONBOARDING ------------------- */
+.px-m3-color-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.px-m3-color-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--m3-outline-variant);
+  background: var(--m3-surface-high);
+  color: var(--ps-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  text-align: left;
+}
+.px-m3-color-pill:hover {
+  border-color: var(--m3-outline);
+}
+.px-m3-color-pill.active {
+  border-color: var(--m3-primary);
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+@keyframes m3FadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.m3-onboard-enter {
+  animation: m3FadeIn 180ms var(--ease-out);
+}
+.m3-step-enter {
+  animation: m3FadeIn 150ms var(--ease-out);
+}
+
+/* ------------------- 13b. WINDOW OPEN / CLOSE FADE ANIMATIONS ------------------- */
+@keyframes pxBackdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pxBackdropFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes pxWindowSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.982);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pxWindowSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(5px) scale(0.982);
+  }
+}
+
+.px-win-transition {
+  display: contents;
+}
+
+.px-win-transition.is-opening > * {
+  animation: pxBackdropFadeIn 170ms var(--ease-out) both;
+}
+
+.px-win-transition.is-opening .ps-modal,
+.px-win-transition.is-opening .px-draggable-dialog,
+.px-win-transition.is-opening .ps-floating-dialog,
+.px-win-transition.is-opening .px-gimp-splash,
+.px-win-transition.is-opening .px-file-progress-box,
+.px-win-transition.is-opening .ps-coach-card {
+  animation: pxWindowSlideIn 180ms var(--ease-out) both;
+}
+
+.px-win-transition.is-closing > * {
+  animation: pxBackdropFadeOut 150ms var(--ease-out) forwards;
+  pointer-events: none !important;
+}
+
+.px-win-transition.is-closing .ps-modal,
+.px-win-transition.is-closing .px-draggable-dialog,
+.px-win-transition.is-closing .ps-floating-dialog,
+.px-win-transition.is-closing .px-gimp-splash,
+.px-win-transition.is-closing .px-file-progress-box,
+.px-win-transition.is-closing .ps-coach-card {
+  animation: pxWindowSlideOut 150ms var(--ease-out) forwards;
+}
+
+[data-transitions="true"] .ps-dropdown,
+[data-transitions="true"] .ps-context-menu,
+[data-transitions="true"] .ps-tool-flyout,
+[data-transitions="true"] .win-module.is-floating {
+  animation: pxWindowSlideIn 140ms var(--ease-out) both;
+}
+
+[data-transitions="false"] .px-win-transition.is-opening > *,
+[data-transitions="false"] .px-win-transition.is-opening .ps-modal,
+[data-transitions="false"] .px-win-transition.is-opening .px-draggable-dialog,
+[data-transitions="false"] .px-win-transition.is-opening .ps-floating-dialog,
+[data-transitions="false"] .px-win-transition.is-opening .px-gimp-splash,
+[data-transitions="false"] .px-win-transition.is-opening .px-file-progress-box,
+[data-transitions="false"] .px-win-transition.is-closing > * {
+  animation: none !important;
+}
+
+/* ------------------- 14. SEAMLESS SPLASH & FILE PROGRESS ------------------- */
+.px-gimp-splash-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--m3-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.px-file-progress-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(6, 8, 12, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.px-gimp-splash,
+.px-file-progress-box {
+  width: 550px;
+  max-width: calc(100vw - 28px);
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-primary-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--win-shadow);
+  overflow: hidden;
+}
+
+.px-gimp-splash {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.px-gimp-splash-art {
+  flex: 1;
+  min-height: 230px;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+.px-m3-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--m3-surface-highest);
+  overflow: hidden;
+}
+
+.px-splash-card-fade {
+  animation: pxWindowSlideIn 180ms var(--ease-out) both;
+}
+
+.px-m3-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--m3-primary);
+  transition: width 220ms var(--ease-out);
+}
+
+/* ------------------- 15. CALM BLURRED TUTORIAL SPOTLIGHT ------------------- */
+.m3-tour-blur-pane {
+  position: fixed;
+  z-index: 224;
+  pointer-events: none;
+  background: rgba(6, 9, 14, 0.56);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.m3-tour-spotlight {
+  position: fixed;
+  z-index: 225;
+  pointer-events: none;
+  border-radius: 14px;
+  border: 2px solid var(--m3-primary);
+  box-shadow: 0 0 18px 2px var(--m3-primary-border), inset 0 0 10px var(--m3-primary-border);
+}
+
+.m3-tour-badge {
+  position: absolute;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--m3-primary);
+  color: var(--m3-on-primary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: var(--card-shadow);
+}
+
+.ps-coach-card {
+  position: fixed;
+  bottom: 40px;
+  left: 60px;
+  width: 400px;
+  max-width: calc(100vw - 80px);
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-primary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--win-shadow);
+  z-index: 240;
+  overflow: hidden;
+}
+
+/* ------------------- 16. SCROLLBARS ------------------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--m3-surface-highest); border-radius: var(--radius-pill); }
+::-webkit-scrollbar-thumb:hover { background: var(--m3-outline); }
+
+/* ------------------- 17. MOBILE & TABLET RESPONSIVE LAYOUT ------------------- */
+.mobile-studio-toggle,
+.ps-mobile-studio-backdrop {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mobile-studio-toggle {
+    display: inline-flex !important;
+  }
+
+  .ps-menubar {
+    height: auto;
+    min-height: 46px;
+    padding: 5px 10px;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ps-options-bar {
+    padding: 5px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ps-toolbox {
+    width: 46px;
+    padding: 4px 3px;
+    overflow-y: auto;
+  }
+
+  .ps-tool-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ps-icon-rail {
+    display: none;
+  }
+
+  .ps-mobile-studio-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 12, 0.56);
+    z-index: 205;
+  }
+
+  .ps-right-dock {
+    position: fixed;
+    top: 46px;
+    right: 0;
+    bottom: 32px;
+    width: min(320px, 88vw) !important;
+    z-index: 210;
+    display: none !important;
+    overflow-y: auto;
+    border-left: 1px solid var(--m3-outline);
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.65);
+  }
+
+  .ps-right-dock.mobile-open {
+    display: flex !important;
+  }
+
+  .px-landing-hub {
+    padding: 20px 18px 40px;
+  }
+
+  .px-home-header {
+    align-items: flex-start;
+  }
+
+  .px-home-search {
+    width: 100%;
+  }
+
+  .px-home-search input {
+    width: 100%;
+  }
+
+  .px-media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 12px;
+  }
+
+  .px-starter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .px-draggable-dialog {
+    left: 10px !important;
+    top: 52px !important;
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100vh - 64px) !important;
+  }
+
+  .ps-floating-dialog {
+    right: 10px !important;
+    left: 10px !important;
+    top: 56px !important;
+    width: auto !important;
+  }
+
+  .px-m3-color-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ps-coach-card {
+    left: 12px;
+    right: 12px;
+    bottom: 38px;
+    width: auto;
+    max-width: none;
+  }
+
+  .ps-status-bar {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+/* ============================================================================
+   PAINT.NET LAYOUT IN GOOGLE MATERIAL DESIGN 3 (M3 DARK / MATERIAL YOU)
+   Clean tonal surfaces, rounded M3 geometry, pill toggles, and learner-friendly chrome.
+   ============================================================================ */
+
+/* Top-right Paint.NET studio window toggles (Tools, History, Layers, Colors) in M3 */
+.ps-win-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  border-radius: var(--radius-pill);
+  background: var(--m3-surface-high);
+  border: 1px solid var(--m3-outline-variant);
+}
+
+.ps-win-toggle-btn {
+  width: 28px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ps-text-dim);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.ps-win-toggle-btn:hover {
+  background: var(--m3-surface-highest);
+  color: var(--ps-text);
+}
+
+.ps-win-toggle-btn.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+/* Paint.NET-style Command Icon Bar in Material Design 3 */
+.ps-commandbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--m3-surface-container);
+  border-bottom: 1px solid var(--m3-outline-variant);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.ps-cmd-btn {
+  width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ps-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.ps-cmd-btn:hover:not(:disabled) {
+  background: var(--m3-surface-highest);
+  color: var(--m3-primary);
+}
+
+.ps-cmd-btn.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+.ps-cmd-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.ps-cmd-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--m3-outline-variant);
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
+/* Paint.NET-style Two-Column M3 Tools Strip */
+.ps-toolbox {
+  width: 92px;
+  padding: 8px 6px;
+  background: var(--m3-surface-low);
+  border-right: 1px solid var(--m3-outline-variant);
+}
+
+.ps-tools-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 4px;
+}
+
+.ps-tool-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+
+.ps-tool-btn.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  border: 1px solid var(--m3-primary-border);
+}
+
+/* Paint.NET-style Document Thumbnail Strip in M3 */
+.ps-doc-tabs {
+  height: 44px;
+  padding: 4px 10px;
+  background: var(--m3-surface-low);
+  border-bottom: 1px solid var(--m3-outline-variant);
+  gap: 6px;
+  align-items: center;
+}
+
+.ps-doc-tab {
+  height: 34px;
+  border-radius: 12px;
+  padding: 3px 10px 3px 5px;
+  gap: 8px;
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-outline-variant);
+  color: var(--ps-text-dim);
+  transition: background 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.ps-doc-tab:hover {
+  background: var(--m3-surface-high);
+  color: var(--ps-text);
+}
+
+.ps-doc-tab.active {
+  background: var(--m3-primary-container);
+  border-color: var(--m3-primary);
+  color: var(--m3-on-primary-container);
+  font-weight: 600;
+}
+
+.ps-doc-thumb-canvas {
+  width: 28px;
+  height: 22px;
+  border-radius: 6px;
+  background-image:
+    linear-gradient(45deg, #2d3138 25%, transparent 25%),
+    linear-gradient(-45deg, #2d3138 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #2d3138 75%),
+    linear-gradient(-45deg, transparent 75%, #2d3138 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Paint.NET-style Bottom Status Bar with M3 Zoom Slider */
+.ps-status-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.ps-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ps-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-status-zoom-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-outline-variant);
+}
+
+.ps-status-zoom-btn {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ps-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ps-status-zoom-btn:hover {
+  background: var(--m3-surface-highest);
+  color: var(--m3-primary);
+}
+
+.ps-status-zoom-slider {
+  width: 96px;
+  accent-color: var(--m3-primary);
+  cursor: pointer;
+}
+
+/* Dock insertion indicator while dragging a module between sidebar slots */
+.px-dock-insert-line {
+  position: fixed;
+  z-index: 430;
+  pointer-events: none;
+  border-radius: var(--radius-pill);
+  background: var(--m3-primary);
+  box-shadow: 0 0 10px var(--m3-primary-border);
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-ssr
+*.local
+rust-wasm/target
+Regas-26
+tsconfig.tsbuildinfo
+.DS_Store
