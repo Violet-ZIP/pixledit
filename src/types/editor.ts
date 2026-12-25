@@ -661,6 +661,11 @@ export interface ToolSettings {
   textBlur: number; // 0..24px
   textGlossy: number; // 0..100%
   textShadow: boolean;
+  textShadowColor: string;
+  textShadowOpacity: number; // 0..100%
+  textShadowBlur: number; // 0..50px
+  textShadowOffsetX: number; // -60..60px
+  textShadowOffsetY: number; // -60..60px
   textWarp: TextWarpStyle;
   textWarpBend: number; // -100..100
   eyedropperSampleAll: boolean;
@@ -826,6 +831,11 @@ export const DEFAULT_TOOL_SETTINGS: ToolSettings = {
   textBlur: 0,
   textGlossy: 0,
   textShadow: false,
+  textShadowColor: '#000000',
+  textShadowOpacity: 65,
+  textShadowBlur: 10,
+  textShadowOffsetX: 4,
+  textShadowOffsetY: 5,
   textWarp: 'none',
   textWarpBend: 35,
   eyedropperSampleAll: true,
@@ -982,6 +992,11 @@ export interface TextLayerData {
   blur?: number; // 0..24px
   glossy?: number; // 0..100%
   shadow: boolean;
+  shadowColor?: string;
+  shadowOpacity?: number; // 0..100%
+  shadowBlur?: number; // 0..50px
+  shadowOffsetX?: number; // -60..60px
+  shadowOffsetY?: number; // -60..60px
   warp?: TextWarpStyle;
   warpBend?: number;
 }

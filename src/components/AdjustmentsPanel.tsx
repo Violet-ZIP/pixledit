@@ -458,14 +458,94 @@ export const AdjustmentsPanel: React.FC<AdjustmentsPanelProps> = ({
                 />
               </div>
 
-              <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12.5, cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={Boolean(activeLayer.textData.shadow)}
-                  onChange={(e) => onUpdateTextData(activeLayer.id, { shadow: e.target.checked })}
-                />
-                Drop shadow
-              </label>
+              {/* Full Customizable Drop Shadow */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                  padding: '8px 9px',
+                  borderRadius: 10,
+                  background: 'var(--m3-surface-high)',
+                  border: '1px solid var(--m3-outline-variant)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <label style={{ display: 'flex', gap: 7, alignItems: 'center', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(activeLayer.textData.shadow)}
+                      onChange={(e) => onUpdateTextData(activeLayer.id, { shadow: e.target.checked })}
+                    />
+                    Drop shadow
+                  </label>
+                  <ColorSwatchPill
+                    color={activeLayer.textData.shadowColor || '#000000'}
+                    title="Shadow color"
+                    onChange={(shadowColor) => onUpdateTextData(activeLayer.id, { shadowColor, shadow: true })}
+                  />
+                </div>
+                {activeLayer.textData.shadow && (
+                  <>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+                          <span>Opacity</span>
+                          <span style={{ color: 'var(--ps-text-dim)' }}>{activeLayer.textData.shadowOpacity ?? 65}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={5}
+                          max={100}
+                          value={activeLayer.textData.shadowOpacity ?? 65}
+                          onChange={(e) => onUpdateTextData(activeLayer.id, { shadowOpacity: Number(e.target.value) })}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+                          <span>Blur</span>
+                          <span style={{ color: 'var(--ps-text-dim)' }}>{activeLayer.textData.shadowBlur ?? 10}px</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={50}
+                          value={activeLayer.textData.shadowBlur ?? 10}
+                          onChange={(e) => onUpdateTextData(activeLayer.id, { shadowBlur: Number(e.target.value) })}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+                          <span>Offset X</span>
+                          <span style={{ color: 'var(--ps-text-dim)' }}>{activeLayer.textData.shadowOffsetX ?? 4}px</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={-60}
+                          max={60}
+                          value={activeLayer.textData.shadowOffsetX ?? 4}
+                          onChange={(e) => onUpdateTextData(activeLayer.id, { shadowOffsetX: Number(e.target.value) })}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+                          <span>Offset Y</span>
+                          <span style={{ color: 'var(--ps-text-dim)' }}>{activeLayer.textData.shadowOffsetY ?? 5}px</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={-60}
+                          max={60}
+                          value={activeLayer.textData.shadowOffsetY ?? 5}
+                          onChange={(e) => onUpdateTextData(activeLayer.id, { shadowOffsetY: Number(e.target.value) })}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
               <select
                 className="ps-select"
                 value={activeLayer.textData.warp || 'none'}

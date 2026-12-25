@@ -20,7 +20,7 @@ import {
   isNativeBlendMode,
 } from './blendModes';
 import { drawGradientOnCanvas, drawShapeOnCanvas } from './brush';
-import { clamp } from './color';
+import { clamp, hexToRgb } from './color';
 import { FilterId, gaussianBlurData, getDefaultFilterParams, renderFilterPreview } from './filters';
 import { createProceduralPattern, renderLayerWithStyles } from './layerStyles';
 import { buildSelectionMask } from './selection';
@@ -337,10 +337,12 @@ export function renderTextToLayer(layer: Layer, textData: TextLayerData): void {
   // Composite Drop Shadow + Clean Outline (behind fill) + Glossy/Solid Fill
   dCtx.save();
   if (textData.shadow) {
-    dCtx.shadowColor = 'rgba(0, 0, 0, 0.58)';
-    dCtx.shadowBlur = Math.max(4, textData.size * 0.14);
-    dCtx.shadowOffsetX = Math.max(2, textData.size * 0.05);
-    dCtx.shadowOffsetY = Math.max(2, textData.size * 0.07);
+    const shRgb = hexToRgb(textData.shadowColor || '#000000');
+    const shAlpha = clamp(textData.shadowOpacity ?? 65, 0, 100) / 100;
+    dCtx.shadowColor = `rgba(${shRgb.r}, ${shRgb.g}, ${shRgb.b}, ${shAlpha.toFixed(3)})`;
+    dCtx.shadowBlur = textData.shadowBlur ?? Math.max(4, Math.round(textData.size * 0.14));
+    dCtx.shadowOffsetX = textData.shadowOffsetX ?? Math.max(2, Math.round(textData.size * 0.05));
+    dCtx.shadowOffsetY = textData.shadowOffsetY ?? Math.max(2, Math.round(textData.size * 0.07));
   }
   if (outlineW > 0) {
     drawGlyphPass(dCtx, 'stroke');

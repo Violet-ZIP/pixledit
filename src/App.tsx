@@ -1973,7 +1973,13 @@ export function App() {
                     textUnderline: Boolean(td.underline), textAllCaps: Boolean(td.allCaps), textAlign: td.align,
                     textLeading: td.leading ?? 1.22, textTracking: td.tracking ?? 0, textOutlineWidth: td.outlineWidth,
                     textOutlineColor: td.outlineColor, textBlur: td.blur ?? 0, textGlossy: td.glossy ?? 0,
-                    textShadow: td.shadow, textWarp: td.warp || 'none', textWarpBend: td.warpBend ?? 35,
+                    textShadow: td.shadow,
+                    textShadowColor: td.shadowColor || '#000000',
+                    textShadowOpacity: td.shadowOpacity ?? 65,
+                    textShadowBlur: td.shadowBlur ?? 10,
+                    textShadowOffsetX: td.shadowOffsetX ?? 4,
+                    textShadowOffsetY: td.shadowOffsetY ?? 5,
+                    textWarp: td.warp || 'none', textWarpBend: td.warpBend ?? 35,
                   }));
                 }}
                 onCreateVectorShape={handleCreateVectorShape}

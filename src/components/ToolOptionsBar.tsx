@@ -581,6 +581,11 @@ export const ToolOptionsBar: React.FC<ToolOptionsBarProps> = ({
               blur: settings.textBlur,
               glossy: settings.textGlossy,
               shadow: settings.textShadow,
+              shadowColor: settings.textShadowColor,
+              shadowOpacity: settings.textShadowOpacity,
+              shadowBlur: settings.textShadowBlur,
+              shadowOffsetX: settings.textShadowOffsetX,
+              shadowOffsetY: settings.textShadowOffsetY,
               warp: settings.textWarp,
               warpBend: settings.textWarpBend,
             }}
@@ -591,6 +596,11 @@ export const ToolOptionsBar: React.FC<ToolOptionsBarProps> = ({
                 ...(patch.blur !== undefined ? { textBlur: patch.blur } : {}),
                 ...(patch.glossy !== undefined ? { textGlossy: patch.glossy } : {}),
                 ...(patch.shadow !== undefined ? { textShadow: patch.shadow } : {}),
+                ...(patch.shadowColor !== undefined ? { textShadowColor: patch.shadowColor } : {}),
+                ...(patch.shadowOpacity !== undefined ? { textShadowOpacity: patch.shadowOpacity } : {}),
+                ...(patch.shadowBlur !== undefined ? { textShadowBlur: patch.shadowBlur } : {}),
+                ...(patch.shadowOffsetX !== undefined ? { textShadowOffsetX: patch.shadowOffsetX } : {}),
+                ...(patch.shadowOffsetY !== undefined ? { textShadowOffsetY: patch.shadowOffsetY } : {}),
                 ...(patch.warp !== undefined ? { textWarp: patch.warp } : {}),
                 ...(patch.warpBend !== undefined ? { textWarpBend: patch.warpBend } : {}),
               })
