@@ -118,8 +118,21 @@ export const FilterDialog: React.FC<FilterDialogProps> = ({
           if (p.type === 'color') {
             return (
               <div key={p.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 10.5 }}>{p.label}</span>
+                <span style={{ fontSize: 11 }}>{p.label}</span>
                 <input type="color" value={String(val)} onChange={(e) => onChangeParams({ ...params, [p.key]: e.target.value })} />
+              </div>
+            );
+          }
+          if (p.type === 'text') {
+            return (
+              <div key={p.key} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <span style={{ fontSize: 11, color: 'var(--ps-text-dim)' }}>{p.label}</span>
+                <input
+                  type="text"
+                  className="ps-input"
+                  value={String(val ?? '')}
+                  onChange={(e) => onChangeParams({ ...params, [p.key]: e.target.value })}
+                />
               </div>
             );
           }

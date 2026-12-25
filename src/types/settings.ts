@@ -17,9 +17,15 @@ export const ACCENT_THEMES: AccentThemeMeta[] = [
   { id: 'cyan', name: 'Teal Cyan', primary: '#63e3f5', container: '#0d6270', surface: '#0c1214' },
 ];
 
+export type LayoutMode = 'auto' | 'desktop' | 'mobile';
+
 export interface AppSettings {
   // Material Design 3 Dark Dynamic Color Theme
   accentTheme: AccentThemeId;
+
+  // UI Scaling & Responsive View
+  uiScale: number;          // 0.8 to 1.35 (80% - 135%)
+  layoutMode: LayoutMode;   // 'auto' detects phones/tablets, or force mobile/desktop
 
   // Visuals & Performance (fast on every PC by default)
   enableShadows: boolean;
@@ -41,6 +47,8 @@ export interface AppSettings {
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   accentTheme: 'blue',
+  uiScale: 1.0,
+  layoutMode: 'auto',
   enableShadows: true,
   enableSmoothTransitions: true,
   maxHistoryStates: 16,
@@ -83,7 +91,11 @@ export function loadAppSettings(): AppSettings {
     const validAccent = ACCENT_THEMES.some((t) => t.id === parsed.accentTheme)
       ? (parsed.accentTheme as AccentThemeId)
       : DEFAULT_APP_SETTINGS.accentTheme;
-    return { ...DEFAULT_APP_SETTINGS, ...parsed, accentTheme: validAccent };
+    const rawScale = typeof parsed.uiScale === 'number' ? parsed.uiScale : DEFAULT_APP_SETTINGS.uiScale;
+    const uiScale = Math.min(1.35, Math.max(0.8, Math.round(rawScale * 100) / 100));
+    const layoutMode: LayoutMode =
+      parsed.layoutMode === 'desktop' || parsed.layoutMode === 'mobile' ? parsed.layoutMode : 'auto';
+    return { ...DEFAULT_APP_SETTINGS, ...parsed, accentTheme: validAccent, uiScale, layoutMode };
   } catch {
     return { ...DEFAULT_APP_SETTINGS };
   }

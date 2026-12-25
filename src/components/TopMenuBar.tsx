@@ -259,6 +259,11 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
             {item('Auto Tone / Auto-Level', () => actions.onInstantAdj('auto-level'), 'Ctrl+Shift+L')}
             {item('Auto Contrast', () => actions.onInstantAdj('auto-contrast'))}
             <div className="ps-dropdown-sep" />
+            <div className="ps-dropdown-section">BoltBait Adjustments Pack</div>
+            {item('Black and White+…', () => actions.onOpenFilter('bb-bw-plus'))}
+            {item('Combined Adjustments…', () => actions.onOpenFilter('bb-combined-adj'))}
+            {item('Transparency…', () => actions.onOpenFilter('bb-transparency'))}
+            <div className="ps-dropdown-sep" />
             {item('Image Size…', actions.onResizeImage, 'Ctrl+Alt+I')}
             {item('Canvas Size…', actions.onCanvasSize, 'Ctrl+Alt+C')}
             {item('Crop to Selection', actions.onCropToSelection, undefined, !hasSelection)}
@@ -334,10 +339,41 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
 
         {renderMenu(
           'filter',
-          'Filter',
+          'Effects',
           <>
-            {item('Camera Raw Filter Studio…', actions.onOpenCameraRaw, 'Ctrl+Shift+A')}
-            {item('Liquify Studio (Warp / Twirl / Bloat / Pucker)…', actions.onOpenLiquify, 'Ctrl+Shift+X')}
+            {item('Camera Raw Studio…', actions.onOpenCameraRaw, 'Ctrl+Shift+A')}
+            {item('Liquify Studio (Pyrochild / Warp)…', actions.onOpenLiquify, 'Ctrl+Shift+X')}
+            <div className="ps-dropdown-sep" />
+            <div className="ps-dropdown-section">Pyrochild Plugin Pack</div>
+            {item('Outline Object…', () => actions.onOpenFilter('pyro-outline'))}
+            {item('Jitter…', () => actions.onOpenFilter('pyro-jitter'))}
+            {item('Film…', () => actions.onOpenFilter('pyro-film'))}
+            {item('Splatter…', () => actions.onOpenFilter('pyro-splatter'))}
+            {item('Pixelate+…', () => actions.onOpenFilter('pyro-pixelate-plus'))}
+            {item("Borders 'N Shapes…", () => actions.onOpenFilter('pyro-borders-shapes'))}
+            {item('Gradient Bars…', () => actions.onOpenFilter('pyro-gradient-bars'))}
+            {item('Gradient Blocks…', () => actions.onOpenFilter('pyro-gradient-blocks'))}
+            {item('Twist+…', () => actions.onOpenFilter('pyro-twist'))}
+            {item('Stitch…', () => actions.onOpenFilter('pyro-stitch'))}
+            {item('Random Shape Fill…', () => actions.onOpenFilter('pyro-random-shape-fill'))}
+            <div className="ps-dropdown-sep" />
+            <div className="ps-dropdown-section">BoltBait: Object &amp; Artistic</div>
+            {item('Dream (Artistic)…', () => actions.onOpenFilter('bb-dream'))}
+            {item('Bevel Object…', () => actions.onOpenFilter('bb-bevel-object'))}
+            {item('Feather Object…', () => actions.onOpenFilter('bb-feather-object'))}
+            {item('Inner Shadow (Object)…', () => actions.onOpenFilter('bb-inner-shadow'))}
+            {item('Switch Alpha to Gray…', () => actions.onOpenFilter('bb-alpha-to-gray'))}
+            {item('Switch Gray to Alpha…', () => actions.onOpenFilter('bb-gray-to-alpha'))}
+            <div className="ps-dropdown-sep" />
+            <div className="ps-dropdown-section">BoltBait: Photo, Render &amp; Selection</div>
+            {item('Vignette+…', () => actions.onOpenFilter('bb-vignette-plus'))}
+            {item('Remove Dust…', () => actions.onOpenFilter('bb-remove-dust'))}
+            {item('Meme Maker…', () => actions.onOpenFilter('bb-meme-maker'))}
+            {item('Level Horizon…', () => actions.onOpenFilter('bb-level-horizon'))}
+            {item('Render Flames…', () => actions.onOpenFilter('bb-flames'))}
+            {item('Calendar Creator…', () => actions.onOpenFilter('bb-calendar'))}
+            {item('Bevel Selection…', () => actions.onOpenFilter('bb-bevel-selection'))}
+            {item('Feather / Blur Selection Edge…', () => actions.onOpenFilter('bb-feather-selection'))}
             <div className="ps-dropdown-sep" />
             <div className="ps-dropdown-section">Blur Gallery</div>
             {item('Gaussian Blur…', () => actions.onOpenFilter('gaussian-blur'))}

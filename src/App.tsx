@@ -31,6 +31,14 @@ import {
   ResizeImageModal,
   ShortcutsModal,
 } from './components/Modals';
+import {
+  MobileBottomNavBar,
+  MobileBottomSheet,
+  MobileEffectsSheetContent,
+  MobileSheetId,
+  MobileToolsSheetContent,
+  MobileTopAppBar,
+} from './components/MobileStudioChrome';
 import { OnboardingWindow } from './components/OnboardingWindow';
 import { RailDrawerId, RailDrawers } from './components/RailDrawers';
 import { BootResult, FileProgressOverlay, SplashScreen } from './components/SplashScreen';
@@ -81,7 +89,7 @@ import {
   transformDocumentAll,
 } from './engine/compositor';
 import { exportDocumentBlob, loadImageFileToCanvas, openFileAsDocument, triggerDownload } from './engine/fileIO';
-import { ensureFontLoaded } from './engine/fonts';
+import { ensureFontLoaded, loadSavedCustomFonts } from './engine/fonts';
 import {
   FILTER_DEFINITIONS,
   FilterId,
@@ -288,6 +296,8 @@ export function App() {
   const [showScriptModal, setShowScriptModal] = useState(false);
   const [showHomeConfirm, setShowHomeConfirm] = useState(false);
   const [savingBeforeHome, setSavingBeforeHome] = useState(false);
+  const [mobileSheet, setMobileSheet] = useState<MobileSheetId>(null);
+  const [viewportW, setViewportW] = useState<number>(() => (typeof window !== 'undefined' ? window.innerWidth : 1280));
   const [hiddenPanels, setHiddenPanels] = useState<{ color: boolean; adjustments: boolean; layers: boolean }>({
     color: false,
     adjustments: false,
@@ -323,15 +333,31 @@ export function App() {
   // Memoized 1x1 fallback doc so RailDrawers never allocates a new canvas on render when no project is open
   const emptyFallbackDoc = useMemo(() => createNewDocument('Empty', 1, 1, 'transparent'), []);
 
-  // Sync Material Design 3 Dark accent & visual settings to root DOM
+  // Sync Material Design 3 Dark accent, UI scale, layout mode, and visual settings to root DOM
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-accent', settings.accentTheme);
     root.setAttribute('data-shadows', String(settings.enableShadows));
     root.setAttribute('data-transitions', String(settings.enableSmoothTransitions));
     root.setAttribute('data-checker', settings.checkerSize);
+    root.setAttribute('data-layout-mode', settings.layoutMode);
+    root.style.setProperty('--ui-scale', String(settings.uiScale));
     saveAppSettings(settings);
   }, [settings]);
+
+  // Load any user-imported custom fonts (.ttf/.otf/.woff/.woff2) from browser storage on boot
+  useEffect(() => {
+    loadSavedCustomFonts();
+  }, []);
+
+  // Track viewport width for responsive Mobile / Tablet M3 view
+  useEffect(() => {
+    const onResize = () => setViewportW(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isMobileView = settings.layoutMode === 'mobile' || (settings.layoutMode === 'auto' && viewportW <= 900);
 
   // Persist custom module docking/floating positions locally
   useEffect(() => {
@@ -1768,95 +1794,117 @@ export function App() {
       <input ref={fileInputRef} type="file" accept="image/*,.psd,.psb,.pxe" multiple style={{ display: 'none' }} onChange={(e) => { if (e.target.files?.length) { setShowLauncherWin(false); setShowLandingHub(false); handleFilesOpen(e.target.files, false); } e.target.value = ''; }} />
       <input ref={layerFileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { if (e.target.files?.length) handleFilesOpen(e.target.files, true); e.target.value = ''; }} />
 
-      {/* 1. Top Menu Bar */}
-      <TopMenuBar
-        hasDoc={Boolean(doc && !showLandingHub)}
-        isOnLanding={showLandingHub || !doc}
-        mobileStudioOpen={mobileStudioOpen}
-        canUndo={Boolean(doc && doc.historyIndex > 0)}
-        canRedo={Boolean(doc && doc.historyIndex < doc.history.length - 1)}
-        hasSelection={Boolean(doc?.selection)}
-        colorMode={doc?.colorMode || 'rgb'}
-        bitDepth={doc?.bitDepth || 8}
-        gamutWarning={Boolean(doc?.gamutWarning)}
-        showGrid={showGrid}
-        showRulers={showRulers}
-        showTimeline={showTimeline}
-        openWindows={{
-          color: !hiddenPanels.color,
-          adjustments: !hiddenPanels.adjustments,
-          layers: !hiddenPanels.layers,
-          history: railDrawer === 'history',
-        }}
-        actions={menuActions}
-      />
+      {/* 1. Top Bar (Material 3 Mobile App Bar on phones/tablets, Desktop Paint.NET Menu + Command Bar otherwise) */}
+      {isMobileView ? (
+        <MobileTopAppBar
+          doc={doc}
+          isOnLanding={showLandingHub || !doc}
+          canUndo={Boolean(doc && doc.historyIndex > 0)}
+          canRedo={Boolean(doc && doc.historyIndex < doc.history.length - 1)}
+          onGoHome={menuActions.onGoHome}
+          onUndo={menuActions.onUndo}
+          onRedo={menuActions.onRedo}
+          onSave={menuActions.onSaveLocalVault}
+          onExport={menuActions.onExport}
+          onOpenSettings={menuActions.onOpenSettings}
+          onZoomFit={menuActions.onZoomFit}
+        />
+      ) : (
+        <>
+          <TopMenuBar
+            hasDoc={Boolean(doc && !showLandingHub)}
+            isOnLanding={showLandingHub || !doc}
+            mobileStudioOpen={mobileStudioOpen}
+            canUndo={Boolean(doc && doc.historyIndex > 0)}
+            canRedo={Boolean(doc && doc.historyIndex < doc.history.length - 1)}
+            hasSelection={Boolean(doc?.selection)}
+            colorMode={doc?.colorMode || 'rgb'}
+            bitDepth={doc?.bitDepth || 8}
+            gamutWarning={Boolean(doc?.gamutWarning)}
+            showGrid={showGrid}
+            showRulers={showRulers}
+            showTimeline={showTimeline}
+            openWindows={{
+              color: !hiddenPanels.color,
+              adjustments: !hiddenPanels.adjustments,
+              layers: !hiddenPanels.layers,
+              history: railDrawer === 'history',
+            }}
+            actions={menuActions}
+          />
 
-      {/* Paint.NET-style command bar */}
-      <div className="ps-commandbar">
-        {([
-          ['note_add', 'New (Ctrl+N)', menuActions.onNew, false],
-          ['folder_open', 'Open (Ctrl+O)', menuActions.onOpenFile, false],
-          ['save', 'Save (Ctrl+S)', menuActions.onSaveLocalVault, !doc || showLandingHub],
-          ['sep'],
-          ['content_copy', 'Copy (Ctrl+C)', menuActions.onCopy, !doc || showLandingHub],
-          ['content_paste', 'Paste (Ctrl+V)', menuActions.onPaste, false],
-          ['sep'],
-          ['undo', 'Undo (Ctrl+Z)', menuActions.onUndo, !doc || showLandingHub || doc.historyIndex <= 0],
-          ['redo', 'Redo (Ctrl+Y)', menuActions.onRedo, !doc || showLandingHub || doc.historyIndex >= doc.history.length - 1],
-          ['sep'],
-          ['zoom_out', 'Zoom out', menuActions.onZoomOut, !doc || showLandingHub],
-          ['zoom_in', 'Zoom in', menuActions.onZoomIn, !doc || showLandingHub],
-          ['fit_screen', 'Fit to window (Ctrl+0)', menuActions.onZoomFit, !doc || showLandingHub],
-          ['sep'],
-          ['grid_on', 'Toggle pixel grid', menuActions.onToggleGrid, !doc || showLandingHub],
-          ['straighten', 'Toggle rulers (Ctrl+R)', menuActions.onToggleRulers, !doc || showLandingHub],
-        ] as Array<[string, string?, (() => void)?, boolean?]>).map((b, i) =>
-          b[0] === 'sep' ? (
-            <span key={i} className="ps-cmd-sep" />
-          ) : (
-            <button key={i} type="button" className="ps-cmd-btn" title={b[1]} disabled={b[3]} onClick={b[2]}>
-              <GoogleIcon name={b[0]} size={18} />
-            </button>
-          )
-        )}
-      </div>
+          {/* Paint.NET-style command bar */}
+          <div className="ps-commandbar">
+            {([
+              ['note_add', 'New (Ctrl+N)', menuActions.onNew, false],
+              ['folder_open', 'Open (Ctrl+O)', menuActions.onOpenFile, false],
+              ['save', 'Save (Ctrl+S)', menuActions.onSaveLocalVault, !doc || showLandingHub],
+              ['sep'],
+              ['content_copy', 'Copy (Ctrl+C)', menuActions.onCopy, !doc || showLandingHub],
+              ['content_paste', 'Paste (Ctrl+V)', menuActions.onPaste, false],
+              ['sep'],
+              ['undo', 'Undo (Ctrl+Z)', menuActions.onUndo, !doc || showLandingHub || doc.historyIndex <= 0],
+              ['redo', 'Redo (Ctrl+Y)', menuActions.onRedo, !doc || showLandingHub || doc.historyIndex >= doc.history.length - 1],
+              ['sep'],
+              ['zoom_out', 'Zoom out', menuActions.onZoomOut, !doc || showLandingHub],
+              ['zoom_in', 'Zoom in', menuActions.onZoomIn, !doc || showLandingHub],
+              ['fit_screen', 'Fit to window (Ctrl+0)', menuActions.onZoomFit, !doc || showLandingHub],
+              ['sep'],
+              ['grid_on', 'Toggle pixel grid', menuActions.onToggleGrid, !doc || showLandingHub],
+              ['straighten', 'Toggle rulers (Ctrl+R)', menuActions.onToggleRulers, !doc || showLandingHub],
+            ] as Array<[string, string?, (() => void)?, boolean?]>).map((b, i) =>
+              b[0] === 'sep' ? (
+                <span key={i} className="ps-cmd-sep" />
+              ) : (
+                <button key={i} type="button" className="ps-cmd-btn" title={b[1]} disabled={b[3]} onClick={b[2]}>
+                  <GoogleIcon name={b[0]} size={18} />
+                </button>
+              )
+            )}
+          </div>
+        </>
+      )}
 
-      {/* 2. Tool Options Bar */}
-      <ToolOptionsBar
-        activeTool={activeTool}
-        settings={toolSettings}
-        primaryColor={primaryColor}
-        onChangePrimaryColor={setPrimaryColor}
-        onChange={(patch) => setToolSettings((s) => ({ ...s, ...patch }))}
-        onAlignLayer={handleAlignLayer}
-        onStartFreeTransform={handleStartFreeTransform}
-        hasSelection={Boolean(doc?.selection)}
-        onOpenSelectAndMask={() => doc?.selection && setShowSelectAndMask(true)}
-        onDeselect={menuActions.onDeselect}
-        onInvertSelection={menuActions.onInvertSelection}
-        onContentAwareFill={handleContentAwareFill}
-        onOpenBrushSettings={() => { setRailDrawer('brush'); bringWindowToFront('drawer'); }}
-        onOpenCloneSource={() => { setRailDrawer('clone'); bringWindowToFront('drawer'); }}
-      />
+      {/* 2. Tool Options Bar (shown on Desktop or on Mobile when editing a document) */}
+      {(!isMobileView || (doc && !showLandingHub)) && (
+        <ToolOptionsBar
+          activeTool={activeTool}
+          settings={toolSettings}
+          primaryColor={primaryColor}
+          onChangePrimaryColor={setPrimaryColor}
+          onChange={(patch) => setToolSettings((s) => ({ ...s, ...patch }))}
+          onAlignLayer={handleAlignLayer}
+          onStartFreeTransform={handleStartFreeTransform}
+          hasSelection={Boolean(doc?.selection)}
+          onOpenSelectAndMask={() => doc?.selection && setShowSelectAndMask(true)}
+          onDeselect={menuActions.onDeselect}
+          onInvertSelection={menuActions.onInvertSelection}
+          onContentAwareFill={handleContentAwareFill}
+          onOpenBrushSettings={() => { setRailDrawer('brush'); bringWindowToFront('drawer'); }}
+          onOpenCloneSource={() => { setRailDrawer('clone'); bringWindowToFront('drawer'); }}
+        />
+      )}
 
       {/* 3. Main Studio Workspace */}
       <div className="ps-workspace">
-        <Toolbox
-          activeTool={activeTool}
-          slotSelections={slotSelections}
-          onSelectTool={handleSelectTool}
-          onHoverTool={setHoveredTool}
-          primaryColor={primaryColor}
-          secondaryColor={secondaryColor}
-          onSwapColors={() => { setPrimaryColor(secondaryColor); setSecondaryColor(primaryColor); }}
-          onResetColors={() => { setPrimaryColor('#000000'); setSecondaryColor('#ffffff'); }}
-          onClickSwatch={setActiveColorSlot}
-          quickMaskMode={Boolean(doc?.quickMaskMode)}
-          onToggleQuickMask={menuActions.onToggleQuickMask}
-        />
+        {!isMobileView && (
+          <Toolbox
+            activeTool={activeTool}
+            slotSelections={slotSelections}
+            onSelectTool={handleSelectTool}
+            onHoverTool={setHoveredTool}
+            primaryColor={primaryColor}
+            secondaryColor={secondaryColor}
+            onSwapColors={() => { setPrimaryColor(secondaryColor); setSecondaryColor(primaryColor); }}
+            onResetColors={() => { setPrimaryColor('#000000'); setSecondaryColor('#ffffff'); }}
+            onClickSwatch={setActiveColorSlot}
+            quickMaskMode={Boolean(doc?.quickMaskMode)}
+            onToggleQuickMask={menuActions.onToggleQuickMask}
+          />
+        )}
 
-        {/* Dynamic Left Dock (appears whenever you drag & stick any module to the left edge!) */}
-        {leftDockedIds.length > 0 && (
+        {/* Dynamic Left Dock (desktop) */}
+        {!isMobileView && leftDockedIds.length > 0 && (
           <div className="ps-left-dock" data-dock-zone="left">
             {leftDockedIds.map((id) => renderStudioModule(id))}
           </div>
@@ -2025,7 +2073,8 @@ export function App() {
             </div>
           )}
 
-          {/* Paint.NET-style Material 3 Status Bar */}
+          {/* Paint.NET-style Material 3 Status Bar (Desktop) */}
+          {!isMobileView && (
           <div className="ps-status-bar">
             <div className="ps-status-left">
               {doc && !showLandingHub ? (
@@ -2073,48 +2122,182 @@ export function App() {
               </div>
             )}
           </div>
+          )}
         </div>
 
-        {/* Right Icon Rail (Google Material Symbols) */}
-        <div className="ps-icon-rail" data-tour="rail-icons">
-          <button className={`ps-rail-btn ${railDrawer === 'history' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'history' ? null : 'history')); bringWindowToFront('drawer'); }} title="History"><GoogleIcon name="history" size={18} /></button>
-          <button className={`ps-rail-btn ${railDrawer === 'brush' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'brush' ? null : 'brush')); bringWindowToFront('drawer'); }} title="Brush Settings & Presets"><GoogleIcon name="brush" size={18} /></button>
-          <button className={`ps-rail-btn ${railDrawer === 'character' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'character' ? null : 'character')); bringWindowToFront('drawer'); }} title="Character & Warp Text"><GoogleIcon name="title" size={18} /></button>
-          <button className={`ps-rail-btn ${railDrawer === 'clone' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'clone' ? null : 'clone')); bringWindowToFront('drawer'); }} title="Clone Source"><GoogleIcon name="content_copy" size={17} /></button>
-          <button className={`ps-rail-btn ${railDrawer === 'actions' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'actions' ? null : 'actions')); bringWindowToFront('drawer'); }} title="Actions & Automation"><GoogleIcon name="play_arrow" size={18} /></button>
-          <button className={`ps-rail-btn ${middleTab === 'properties' ? 'active' : ''}`} onClick={() => setMiddleTab('properties')} title="Properties"><GoogleIcon name="tune" size={17} /></button>
-          <button className={`ps-rail-btn ${showTimeline ? 'active' : ''}`} onClick={() => setShowTimeline((v) => !v)} title="Timeline (GIF/Video)"><GoogleIcon name="movie" size={18} /></button>
-        </div>
+        {/* Right Icon Rail + Dynamic Right Dock + Floating Modules (Desktop Mode) */}
+        {!isMobileView && (
+          <>
+            <div className="ps-icon-rail" data-tour="rail-icons">
+              <button className={`ps-rail-btn ${railDrawer === 'history' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'history' ? null : 'history')); bringWindowToFront('drawer'); }} title="History"><GoogleIcon name="history" size={18} /></button>
+              <button className={`ps-rail-btn ${railDrawer === 'brush' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'brush' ? null : 'brush')); bringWindowToFront('drawer'); }} title="Brush Settings & Presets"><GoogleIcon name="brush" size={18} /></button>
+              <button className={`ps-rail-btn ${railDrawer === 'character' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'character' ? null : 'character')); bringWindowToFront('drawer'); }} title="Character & Warp Text"><GoogleIcon name="title" size={18} /></button>
+              <button className={`ps-rail-btn ${railDrawer === 'clone' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'clone' ? null : 'clone')); bringWindowToFront('drawer'); }} title="Clone Source"><GoogleIcon name="content_copy" size={17} /></button>
+              <button className={`ps-rail-btn ${railDrawer === 'actions' ? 'active' : ''}`} onClick={() => { setRailDrawer((c) => (c === 'actions' ? null : 'actions')); bringWindowToFront('drawer'); }} title="Actions & Automation"><GoogleIcon name="play_arrow" size={18} /></button>
+              <button className={`ps-rail-btn ${middleTab === 'properties' ? 'active' : ''}`} onClick={() => setMiddleTab('properties')} title="Properties"><GoogleIcon name="tune" size={17} /></button>
+              <button className={`ps-rail-btn ${showTimeline ? 'active' : ''}`} onClick={() => setShowTimeline((v) => !v)} title="Timeline (GIF/Video)"><GoogleIcon name="movie" size={18} /></button>
+            </div>
 
-        {/* Mobile Slide-Over Backdrop when right studio drawer is open on phones */}
-        {mobileStudioOpen && (
-          <div className="ps-mobile-studio-backdrop" onClick={() => setMobileStudioOpen(false)} />
-        )}
+            {rightDockedIds.length > 0 && (
+              <div className="ps-right-dock" data-tour="right-dock" data-dock-zone="right">
+                {rightDockedIds.map((id) => renderStudioModule(id))}
+              </div>
+            )}
 
-        {/* Dynamic Right Dock (collapses automatically if all modules are popped out or moved to Left/Bottom!) */}
-        {(rightDockedIds.length > 0 || mobileStudioOpen) && (
-          <div className={`ps-right-dock ${mobileStudioOpen ? 'mobile-open' : ''}`} data-tour="right-dock" data-dock-zone="right">
-            {rightDockedIds.map((id) => renderStudioModule(id))}
-          </div>
-        )}
+            {floatingIds.map((id) => renderStudioModule(id))}
 
-        {/* Floating Modules (portaled directly to document.body with Paint.NET magnetic edge & window snapping!) */}
-        {floatingIds.map((id) => renderStudioModule(id))}
-
-        {/* Live Dock-Zone Drop Preview Overlay while dragging a module near Left, Right, or Bottom */}
-        {hoverDock && hoverDock.line && (
-          <div
-            className="px-dock-insert-line"
-            style={{ left: hoverDock.line.left, top: hoverDock.line.top, width: hoverDock.line.width, height: hoverDock.line.height }}
-          />
-        )}
-        {hoverDock && !hoverDock.line && (
-          <div className={`px-dock-drop-preview is-${hoverDock.zone}`}>
-            <GoogleIcon name={hoverDock.zone === 'left' ? 'dock_to_left' : hoverDock.zone === 'bottom' ? 'dock_to_bottom' : 'dock_to_right'} size={22} />
-            <span>Drop to dock on {hoverDock.zone}</span>
-          </div>
+            {hoverDock && hoverDock.line && (
+              <div
+                className="px-dock-insert-line"
+                style={{ left: hoverDock.line.left, top: hoverDock.line.top, width: hoverDock.line.width, height: hoverDock.line.height }}
+              />
+            )}
+            {hoverDock && !hoverDock.line && (
+              <div className={`px-dock-drop-preview is-${hoverDock.zone}`}>
+                <GoogleIcon name={hoverDock.zone === 'left' ? 'dock_to_left' : hoverDock.zone === 'bottom' ? 'dock_to_bottom' : 'dock_to_right'} size={22} />
+                <span>Drop to dock on {hoverDock.zone}</span>
+              </div>
+            )}
+          </>
         )}
       </div>
+
+      {/* Material Design 3 Mobile / Tablet Bottom Navigation Bar & Modal Bottom Sheets */}
+      {isMobileView && (
+        <>
+          <MobileBottomNavBar
+            activeSheet={mobileSheet}
+            hasDoc={Boolean(doc && !showLandingHub)}
+            onToggleSheet={(s) => setMobileSheet((cur) => (cur === s ? null : s))}
+          />
+
+          <MobileBottomSheet
+            open={mobileSheet === 'tools'}
+            title="Tools"
+            icon="brush"
+            onClose={() => setMobileSheet(null)}
+          >
+            <MobileToolsSheetContent
+              activeTool={activeTool}
+              onSelectTool={handleSelectTool}
+              onClose={() => setMobileSheet(null)}
+            />
+          </MobileBottomSheet>
+
+          <MobileBottomSheet
+            open={mobileSheet === 'colors'}
+            title="Colors & Swatches"
+            icon="palette"
+            onClose={() => setMobileSheet(null)}
+          >
+            <ColorPanel
+              primaryColor={primaryColor}
+              secondaryColor={secondaryColor}
+              activeSlot={activeColorSlot}
+              onChangeActiveSlot={setActiveColorSlot}
+              onChangePrimary={setPrimaryColor}
+              onChangeSecondary={setSecondaryColor}
+              activeTab={colorTab}
+              onChangeTab={setColorTab}
+            />
+          </MobileBottomSheet>
+
+          <MobileBottomSheet
+            open={mobileSheet === 'layers'}
+            title="Layers, Channels & Paths"
+            icon="layers"
+            onClose={() => setMobileSheet(null)}
+          >
+            {doc && (
+              <LayersPanel
+                activeTab={layersTab}
+                onChangeTab={setLayersTab}
+                doc={doc}
+                onSelectLayer={(id, editMask = false) => updateDoc((d) => ({ ...d, activeLayerId: id, editingMask: editMask }))}
+                onAddLayer={handleAddLayer}
+                onAddGroup={handleAddGroup}
+                onAddQuickAdjustmentMenu={() => { setMobileSheet('effects'); }}
+                onDeleteLayer={handleDeleteLayer}
+                onToggleVisibility={(id) => updateDoc((d) => commitHistory({ ...d, layers: d.layers.map((l) => (l.id === id ? { ...l, visible: !l.visible } : l)) }, 'Toggle Visibility', id))}
+                onToggleGroupExpand={(id) => updateDoc((d) => ({ ...d, layers: d.layers.map((l) => (l.id === id ? { ...l, groupExpanded: l.groupExpanded === false ? true : false } : l)) }))}
+                onToggleLockMode={(id, mode) => updateDoc((d) => ({ ...d, layers: d.layers.map((l) => { if (l.id !== id) return l; if (mode === 'all') { const na = !l.locked; return { ...l, locked: na, locks: { transparent: na, pixels: na, position: na, all: na } }; } const locks = { ...l.locks, [mode]: !l.locks[mode] }; return { ...l, locks, locked: locks.pixels && locks.position && locks.transparent }; }) }))}
+                onChangeOpacity={(id, opacity) => updateDoc((d) => ({ ...d, revision: d.revision + 1, dirty: true, layers: d.layers.map((l) => (l.id === id ? { ...l, opacity } : l)) }))}
+                onCommitOpacity={() => updateDoc((d) => commitHistory(d, 'Layer Opacity / Fill', d.activeLayerId))}
+                onChangeFillOpacity={(id, fillOpacity) => updateDoc((d) => ({ ...d, revision: d.revision + 1, dirty: true, layers: d.layers.map((l) => (l.id === id ? { ...l, fillOpacity } : l)) }))}
+                onChangeBlendMode={(id, blendMode: BlendMode) => updateDoc((d) => commitHistory({ ...d, layers: d.layers.map((l) => (l.id === id ? { ...l, blendMode } : l)) }, `Blend: ${blendMode}`, id))}
+                onToggleClippingMask={(id) => updateDoc((d) => commitHistory({ ...d, layers: d.layers.map((l) => (l.id === id ? { ...l, clippingMask: !l.clippingMask } : l)) }, 'Clipping Mask', id))}
+                onCycleColorTag={(id) => updateDoc((d) => ({ ...d, layers: d.layers.map((l) => (l.id === id ? { ...l, colorTag: COLOR_TAG_ORDER[(COLOR_TAG_ORDER.indexOf(l.colorTag) + 1) % COLOR_TAG_ORDER.length] } : l)) }))}
+                onRenameLayer={(id, name) => updateDoc((d) => ({ ...d, layers: d.layers.map((l) => (l.id === id ? { ...l, name } : l)) }))}
+                onMoveLayer={(id, dir) => updateDoc((d) => { const idx = d.layers.findIndex((l) => l.id === id); const t = dir === 'up' ? idx + 1 : idx - 1; if (idx < 0 || t < 0 || t >= d.layers.length) return d; const next = [...d.layers]; const [it] = next.splice(idx, 1); next.splice(t, 0, it); return commitHistory({ ...d, layers: next }, 'Reorder Layers'); })}
+                onToggleMask={handleToggleMask}
+                onOpenLayerStyles={() => { setMobileSheet(null); menuActions.onOpenLayerStyles(); }}
+                onToggleChannel={(ch) => updateDoc((d) => (ch === 'rgb' ? { ...d, channelVis: { r: true, g: true, b: true }, revision: d.revision + 1 } : { ...d, channelVis: { ...d.channelVis, [ch]: !d.channelVis[ch] }, revision: d.revision + 1 }))}
+                onLoadChannelSelection={(ch) => updateDoc((d) => commitHistory({ ...d, selection: channelToSelectionMask(ch === 'alpha' && activeLayer ? activeLayer.canvas : flattenDocumentToCanvas(d), ch) }, `Channel Select (${ch})`))}
+                onSelectPath={(id) => updateDoc((d) => ({ ...d, activePathId: id }))}
+                onStrokePath={(id) => { const p = doc.paths.find((x) => x.id === id); if (!p || !activeLayer || activeLayer.locked) return; renderPathOntoCanvas(activeLayer.canvas.getContext('2d')!, p, 'stroke', primaryColor, toolSettings.brushSize); updateDoc((d) => commitHistory(d, 'Stroke Path', activeLayer.id)); }}
+                onFillPath={(id) => { const p = doc.paths.find((x) => x.id === id); if (!p || !activeLayer || activeLayer.locked) return; renderPathOntoCanvas(activeLayer.canvas.getContext('2d')!, p, 'fill', primaryColor); updateDoc((d) => commitHistory(d, 'Fill Path', activeLayer.id)); }}
+                onPathToSelection={(id) => { const p = doc.paths.find((x) => x.id === id); if (!p) return; updateDoc((d) => commitHistory({ ...d, selection: pathToSelectionMask(p, d.width, d.height) }, 'Path to Selection')); }}
+                onDeletePath={(id) => updateDoc((d) => ({ ...d, paths: d.paths.filter((x) => x.id !== id), activePathId: d.activePathId === id ? null : d.activePathId }))}
+                onLayerContextMenu={openLayerContextMenu}
+                onEditTextLayer={(id) => { setMobileSheet(null); triggerEditTextLayer(id); }}
+              />
+            )}
+          </MobileBottomSheet>
+
+          <MobileBottomSheet
+            open={mobileSheet === 'effects'}
+            title="Effects & Plugin Packs"
+            icon="auto_fix_high"
+            onClose={() => setMobileSheet(null)}
+          >
+            <MobileEffectsSheetContent
+              onOpenFilter={menuActions.onOpenFilter}
+              onOpenCameraRaw={menuActions.onOpenCameraRaw}
+              onOpenLiquify={menuActions.onOpenLiquify}
+              onClose={() => setMobileSheet(null)}
+            />
+          </MobileBottomSheet>
+
+          <MobileBottomSheet
+            open={mobileSheet === 'more'}
+            title="Studio Menu"
+            icon="menu"
+            onClose={() => setMobileSheet(null)}
+          >
+            <div className="m3-mobile-tools-grid">
+              {([
+                ['note_add', 'New Canvas', menuActions.onNew],
+                ['folder_open', 'Open File', menuActions.onOpenFile],
+                ['add_photo_alternate', 'Add Layer Image', menuActions.onOpenAsLayer],
+                ['transform', 'Free Transform', menuActions.onStartFreeTransform],
+                ['photo_size_select_large', 'Image Size', menuActions.onResizeImage],
+                ['aspect_ratio', 'Canvas Size', menuActions.onCanvasSize],
+                ['select_all', 'Select All', menuActions.onSelectAll],
+                ['deselect', 'Deselect', menuActions.onDeselect],
+                ['grid_on', showGrid ? 'Hide Grid' : 'Show Grid', menuActions.onToggleGrid],
+                ['straighten', showRulers ? 'Hide Rulers' : 'Show Rulers', menuActions.onToggleRulers],
+                ['search', 'Quick Search', menuActions.onOpenQuickSearch],
+                ['school', 'Tutorial Guide', menuActions.onOpenTutorial],
+                ['tune', 'UI Scale & Settings', menuActions.onOpenSettings],
+                ['info', 'About PixlEdit', menuActions.onOpenAbout],
+              ] as Array<[string, string, () => void]>).map(([icon, label, action]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className="m3-mobile-tool-card"
+                  onClick={() => {
+                    setMobileSheet(null);
+                    action();
+                  }}
+                >
+                  <GoogleIcon name={icon} size={22} color="var(--m3-primary)" />
+                  <span className="m3-mobile-tool-name">{label}</span>
+                </button>
+              ))}
+            </div>
+          </MobileBottomSheet>
+        </>
+      )}
 
       {/* ================== RIGHT-CLICK CONTEXT MENU ================== */}
       {ctxMenu && <ContextMenu x={ctxMenu.x} y={ctxMenu.y} items={ctxMenu.items} customTop={ctxMenu.customTop} onClose={() => setCtxMenu(null)} />}

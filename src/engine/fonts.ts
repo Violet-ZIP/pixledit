@@ -1,4 +1,5 @@
 export type FontCategory =
+  | 'custom'
   | 'installed'
   | 'sans'
   | 'display'
@@ -13,6 +14,167 @@ export interface FontEntry {
   category: FontCategory;
   googleFont?: string;  // Google Fonts query name if web font
   isLocal?: boolean;    // True if detected/scanned on the user's PC
+  isCustom?: boolean;   // True if uploaded by the user into local browser storage
+  customId?: string;    // IndexedDB record key for user-uploaded custom font
+}
+
+interface StoredCustomFont {
+  id: string;
+  name: string;
+  fileName: string;
+  buffer: ArrayBuffer;
+  addedAt: number;
+}
+
+const CUSTOM_FONT_DB = 'pixledit_custom_fonts_v1';
+const CUSTOM_FONT_STORE = 'fonts';
+let cachedCustomFonts: FontEntry[] = [];
+const customFontFaces = new Map<string, FontFace>();
+const customFontListeners = new Set<() => void>();
+
+function notifyCustomFontListeners(): void {
+  customFontListeners.forEach((cb) => cb());
+}
+
+export function subscribeCustomFonts(cb: () => void): () => void {
+  customFontListeners.add(cb);
+  return () => { customFontListeners.delete(cb); };
+}
+
+export function getCachedCustomFonts(): FontEntry[] {
+  return cachedCustomFonts;
+}
+
+function openCustomFontDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(CUSTOM_FONT_DB, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(CUSTOM_FONT_STORE)) {
+        db.createObjectStore(CUSTOM_FONT_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('Failed to open custom font storage'));
+  });
+}
+
+function cleanFontNameFromFile(fileName: string): string {
+  return fileName
+    .replace(/\.(ttf|otf|woff2?|eot)$/i, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim() || 'Custom Font';
+}
+
+async function registerFontFace(rec: StoredCustomFont): Promise<FontEntry> {
+  if (!customFontFaces.has(rec.id)) {
+    const face = new FontFace(rec.name, rec.buffer.slice(0));
+    const loaded = await face.load();
+    document.fonts.add(loaded);
+    customFontFaces.set(rec.id, loaded);
+  }
+  return {
+    name: rec.name,
+    family: formatFontFamily(rec.name),
+    category: 'custom',
+    isCustom: true,
+    customId: rec.id,
+  };
+}
+
+/**
+ * Loads all user-uploaded custom fonts stored locally in browser IndexedDB
+ * and registers them into `document.fonts` so they render everywhere immediately.
+ */
+export async function loadSavedCustomFonts(): Promise<FontEntry[]> {
+  if (typeof indexedDB === 'undefined') return [];
+  let db: IDBDatabase | null = null;
+  try {
+    db = await openCustomFontDb();
+    const records = await new Promise<StoredCustomFont[]>((resolve, reject) => {
+      const tx = db!.transaction(CUSTOM_FONT_STORE, 'readonly');
+      const req = tx.objectStore(CUSTOM_FONT_STORE).getAll();
+      req.onsuccess = () => resolve((req.result as StoredCustomFont[]) || []);
+      req.onerror = () => reject(req.error);
+    });
+    const entries: FontEntry[] = [];
+    for (const rec of records.sort((a, b) => b.addedAt - a.addedAt)) {
+      try {
+        entries.push(await registerFontFace(rec));
+      } catch {
+        // skip corrupted font binary cleanly
+      }
+    }
+    cachedCustomFonts = entries;
+    notifyCustomFontListeners();
+    return entries;
+  } catch {
+    return cachedCustomFonts;
+  } finally {
+    db?.close();
+  }
+}
+
+/**
+ * Imports one or more `.ttf`, `.otf`, `.woff`, or `.woff2` files into local browser storage
+ * and registers them immediately for canvas & UI typography.
+ */
+export async function importCustomFontFiles(files: FileList | File[]): Promise<FontEntry[]> {
+  const list = Array.from(files);
+  if (list.length === 0) return [];
+  const added: FontEntry[] = [];
+  let db: IDBDatabase | null = null;
+  try {
+    db = await openCustomFontDb();
+    for (const file of list) {
+      const buffer = await file.arrayBuffer();
+      const name = cleanFontNameFromFile(file.name);
+      const id = `cf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const rec: StoredCustomFont = { id, name, fileName: file.name, buffer, addedAt: Date.now() };
+      // Validate by loading into FontFace first
+      const entry = await registerFontFace(rec);
+      await new Promise<void>((resolve, reject) => {
+        const tx = db!.transaction(CUSTOM_FONT_STORE, 'readwrite');
+        tx.objectStore(CUSTOM_FONT_STORE).put(rec);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('Font save aborted'));
+      });
+      added.push(entry);
+    }
+    cachedCustomFonts = [...added, ...cachedCustomFonts.filter((c) => !added.some((a) => a.customId === c.customId))];
+    notifyCustomFontListeners();
+    return added;
+  } finally {
+    db?.close();
+  }
+}
+
+/**
+ * Removes a saved custom font from local browser storage and unloads its FontFace.
+ */
+export async function deleteCustomFont(customId: string): Promise<void> {
+  const face = customFontFaces.get(customId);
+  if (face) {
+    try { document.fonts.delete(face); } catch { /* ignore */ }
+    customFontFaces.delete(customId);
+  }
+  let db: IDBDatabase | null = null;
+  try {
+    db = await openCustomFontDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db!.transaction(CUSTOM_FONT_STORE, 'readwrite');
+      tx.objectStore(CUSTOM_FONT_STORE).delete(customId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db?.close();
+  }
+  cachedCustomFonts = cachedCustomFonts.filter((f) => f.customId !== customId);
+  notifyCustomFontListeners();
 }
 
 /**
@@ -239,7 +401,14 @@ export function getAllAvailableFonts(extraLocalFonts?: FontEntry[]): FontEntry[]
   const seen = new Set<string>();
   const out: FontEntry[] = [];
 
-  // Put installed PC fonts + curated web fonts together (deduplicating by display name)
+  // Put user-uploaded custom fonts first, then installed PC fonts, then curated web fonts
+  for (const f of cachedCustomFonts) {
+    const k = f.name.toLowerCase();
+    if (!seen.has(k)) {
+      seen.add(k);
+      out.push(f);
+    }
+  }
   for (const f of localList) {
     const k = f.name.toLowerCase();
     if (!seen.has(k)) {

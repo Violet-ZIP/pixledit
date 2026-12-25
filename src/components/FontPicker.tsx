@@ -2,12 +2,16 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FontCategory,
   FontEntry,
+  deleteCustomFont,
   detectInstalledSystemFonts,
   ensureFontLoaded,
   formatFontFamily,
   getAllAvailableFonts,
+  getCachedCustomFonts,
   getFontDisplayName,
+  importCustomFontFiles,
   scanAllLocalPcFonts,
+  subscribeCustomFonts,
   supportsLocalFontAccessApi,
 } from '../engine/fonts';
 import { GoogleIcon } from './GoogleIcon';
@@ -20,12 +24,13 @@ interface FontPickerProps {
 
 const CAT_TABS: { id: 'all' | FontCategory; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'installed', label: 'On this PC' },
+  { id: 'custom', label: 'My Fonts' },
+  { id: 'installed', label: 'PC' },
   { id: 'display', label: 'Display' },
   { id: 'sans', label: 'Sans' },
   { id: 'serif', label: 'Serif' },
   { id: 'script', label: 'Script' },
-  { id: 'retro', label: 'Pixel & Sci-Fi' },
+  { id: 'retro', label: 'Pixel' },
   { id: 'mono', label: 'Mono' },
 ];
 
@@ -34,14 +39,19 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState<'all' | FontCategory>('all');
   const [localFonts, setLocalFonts] = useState<FontEntry[]>(() => detectInstalledSystemFonts());
+  const [customFonts, setCustomFonts] = useState<FontEntry[]>(() => getCachedCustomFonts());
   const [scanning, setScanning] = useState(false);
   const [scannedAll, setScannedAll] = useState(false);
+  const [importErr, setImportErr] = useState<string | null>(null);
   const [popPos, setPopPos] = useState<{ left: number; top: number }>({ left: 16, top: 88 });
 
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const popRef = useRef<HTMLDivElement | null>(null);
+  const uploadRef = useRef<HTMLInputElement | null>(null);
 
-  const allFonts = useMemo(() => getAllAvailableFonts(localFonts), [localFonts]);
+  useEffect(() => subscribeCustomFonts(() => setCustomFonts(getCachedCustomFonts())), []);
+
+  const allFonts = useMemo(() => getAllAvailableFonts(localFonts), [localFonts, customFonts]);
 
   useEffect(() => {
     if (!open) return;
@@ -69,10 +79,11 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
   const toggleOpen = () => {
     if (!open && btnRef.current) {
       const r = btnRef.current.getBoundingClientRect();
-      const width = 340;
+      const width = Math.min(350, window.innerWidth - 20);
       const left = Math.max(10, Math.min(window.innerWidth - width - 10, r.left));
-      const top = Math.min(window.innerHeight - 410, r.bottom + 6);
-      setPopPos({ left, top: Math.max(48, top) });
+      const top = Math.min(window.innerHeight - 420, r.bottom + 6);
+      setPopPos({ left, top: Math.max(44, top) });
+      setImportErr(null);
     }
     setOpen((v) => !v);
   };
@@ -90,7 +101,6 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
     onChange(entry.family);
     setOpen(false);
     await ensureFontLoaded(entry);
-    // Re-trigger with exact same value after Google Font finishes loading so canvas text updates crisply
     if (entry.googleFont) {
       onChange(entry.family);
     }
@@ -113,9 +123,26 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
         setCat('installed');
       }
     } catch {
-      // user cancelled permission prompt or API blocked; probed PC fonts still work
+      // user cancelled permission prompt
     } finally {
       setScanning(false);
+    }
+  };
+
+  const handleUploadFonts = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setImportErr(null);
+    try {
+      const imported = await importCustomFontFiles(files);
+      if (imported.length > 0) {
+        onChange(imported[0].family);
+        setCat('custom');
+      }
+    } catch {
+      setImportErr('Could not load font file. Use .ttf, .otf, .woff, or .woff2.');
+    } finally {
+      e.target.value = '';
     }
   };
 
@@ -123,6 +150,15 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
 
   return (
     <>
+      <input
+        ref={uploadRef}
+        type="file"
+        accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"
+        multiple
+        style={{ display: 'none' }}
+        onChange={handleUploadFonts}
+      />
+
       <button
         ref={btnRef}
         type="button"
@@ -133,7 +169,7 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 6,
+          gap: 5,
           width: compact ? 156 : '100%',
           cursor: 'pointer',
           textAlign: 'left',
@@ -150,7 +186,7 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
         >
           {currentLabel}
         </span>
-        <GoogleIcon name="expand_more" size={16} />
+        <GoogleIcon name="expand_more" size={18} />
       </button>
 
       {open && (
@@ -161,35 +197,35 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
             position: 'fixed',
             left: popPos.left,
             top: popPos.top,
-            width: 340,
-            maxHeight: 420,
-            padding: 10,
+            width: Math.min(350, window.innerWidth - 20),
+            maxHeight: 430,
+            padding: 8,
             zIndex: 480,
             display: 'flex',
             flexDirection: 'column',
-            gap: 8,
+            gap: 6,
             overflow: 'hidden',
           }}
         >
-          {/* Search + Any Custom PC Font Name */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {/* Search + Import Custom Font (.ttf/.otf/.woff2) + Scan All PC */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <div
               style={{
                 flex: 1,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 5,
                 background: 'var(--m3-surface)',
                 border: '1px solid var(--m3-outline)',
                 borderRadius: 10,
                 padding: '0 8px',
               }}
             >
-              <GoogleIcon name="search" size={16} color="var(--ps-text-dim)" />
+              <GoogleIcon name="search" size={17} color="var(--ps-text-dim)" />
               <input
                 autoFocus
                 type="text"
-                placeholder="Search or type any PC font..."
+                placeholder="Search or type font..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -201,69 +237,111 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
                 style={{
                   border: 'none',
                   background: 'transparent',
-                  padding: '6px 0',
+                  padding: '5px 0',
                   width: '100%',
                   fontSize: 13,
                 }}
               />
             </div>
+            <button
+              type="button"
+              className="ps-btn primary"
+              style={{ padding: '5px 9px', fontSize: 12 }}
+              onClick={() => uploadRef.current?.click()}
+              title="Import custom .ttf, .otf, .woff, or .woff2 font into local browser storage"
+            >
+              <GoogleIcon name="upload_file" size={16} />
+              Add
+            </button>
             {supportsLocalFontAccessApi() && !scannedAll && (
               <button
                 type="button"
                 className="ps-btn tonal"
-                style={{ padding: '5px 10px', fontSize: 12 }}
+                style={{ padding: '5px 8px', fontSize: 12 }}
                 disabled={scanning}
                 onClick={handleScanAllPcFonts}
-                title="Load every single font installed on your computer"
+                title="Scan all fonts installed on your computer"
               >
-                <GoogleIcon name="computer" size={15} />
-                {scanning ? 'Scanning...' : 'All PC'}
+                <GoogleIcon name="computer" size={16} />
               </button>
             )}
           </div>
 
+          {importErr && (
+            <div style={{ fontSize: 11.5, color: 'var(--ps-danger)', padding: '2px 4px' }}>{importErr}</div>
+          )}
+
           {/* Category Tabs */}
-          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
             {CAT_TABS.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 className={`ps-panel-tab ${cat === t.id ? 'active' : ''}`}
-                style={{ padding: '3px 9px', fontSize: 12 }}
+                style={{ padding: '2px 8px', fontSize: 11.5 }}
                 onClick={() => setCat(t.id)}
               >
                 {t.label}
+                {t.id === 'custom' && customFonts.length > 0 ? ` (${customFonts.length})` : ''}
                 {t.id === 'installed' ? ` (${localFonts.length})` : ''}
               </button>
             ))}
           </div>
 
           {/* Font List */}
-          <div style={{ flex: 1, overflowY: 'auto', minHeight: 160, maxHeight: 260, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div style={{ flex: 1, overflowY: 'auto', minHeight: 150, maxHeight: 250, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {cat === 'custom' && customFonts.length === 0 && (
+              <div style={{ padding: '16px 10px', textAlign: 'center', color: 'var(--ps-text-dim)', fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <span>No custom fonts saved yet. Import `.ttf`, `.otf`, `.woff`, or `.woff2` files — they stay saved locally in your browser.</span>
+                <button type="button" className="ps-btn tonal" onClick={() => uploadRef.current?.click()}>
+                  <GoogleIcon name="upload_file" size={16} /> Import Custom Font
+                </button>
+              </div>
+            )}
+
             {filtered.map((f) => {
               const isSelected = getFontDisplayName(value).toLowerCase() === f.name.toLowerCase();
               return (
-                <button
-                  key={`${f.category}-${f.name}`}
-                  type="button"
-                  className="ps-dropdown-item"
-                  onMouseEnter={() => {
-                    if (f.googleFont) ensureFontLoaded(f);
-                  }}
-                  onClick={() => handleSelect(f)}
-                  style={{
-                    background: isSelected ? 'var(--m3-primary-container)' : undefined,
-                    color: isSelected ? 'var(--m3-on-primary-container)' : undefined,
-                    padding: '6px 10px',
-                  }}
+                <div
+                  key={`${f.category}-${f.customId || f.name}`}
+                  style={{ display: 'flex', alignItems: 'center', gap: 3 }}
                 >
-                  <span style={{ fontFamily: f.family, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {f.name}
-                  </span>
-                  <span className="ps-shortcut" style={{ flexShrink: 0 }}>
-                    {f.isLocal ? 'PC' : f.category}
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    className="ps-dropdown-item"
+                    onMouseEnter={() => {
+                      if (f.googleFont) ensureFontLoaded(f);
+                    }}
+                    onClick={() => handleSelect(f)}
+                    style={{
+                      flex: 1,
+                      background: isSelected ? 'var(--m3-primary-container)' : undefined,
+                      color: isSelected ? 'var(--m3-on-primary-container)' : undefined,
+                      padding: '5px 8px',
+                    }}
+                  >
+                    <span style={{ fontFamily: f.family, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {f.name}
+                    </span>
+                    <span className="ps-shortcut" style={{ flexShrink: 0 }}>
+                      {f.isCustom ? 'Saved' : f.isLocal ? 'PC' : f.category}
+                    </span>
+                  </button>
+                  {f.isCustom && f.customId && (
+                    <button
+                      type="button"
+                      className="ps-icon-btn"
+                      style={{ width: 26, height: 26 }}
+                      title={`Delete custom font "${f.name}" from browser storage`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteCustomFont(f.customId!);
+                      }}
+                    >
+                      <GoogleIcon name="delete" size={15} color="var(--ps-danger)" />
+                    </button>
+                  )}
+                </div>
               );
             })}
 
@@ -279,9 +357,9 @@ export const FontPicker: React.FC<FontPickerProps> = ({ value, onChange, compact
             )}
           </div>
 
-          <div style={{ fontSize: 12, color: 'var(--ps-text-dim)', display: 'flex', justifyContent: 'space-between', paddingTop: 2, borderTop: '1px solid var(--m3-outline-variant)' }}>
-            <span>{filtered.length} fonts shown</span>
-            <span>{localFonts.length} installed on PC</span>
+          <div style={{ fontSize: 11.5, color: 'var(--ps-text-dim)', display: 'flex', justifyContent: 'space-between', paddingTop: 3, borderTop: '1px solid var(--m3-outline-variant)' }}>
+            <span>{filtered.length} shown · {customFonts.length} custom saved</span>
+            <span>{localFonts.length} PC</span>
           </div>
         </div>
       )}

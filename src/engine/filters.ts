@@ -1,5 +1,11 @@
 import { AdjustmentKind, SelectionMask } from '../types/editor';
 import { clamp, hexToRgb } from './color';
+import {
+  PLUGIN_FILTER_DEFINITIONS,
+  PluginFilterId,
+  applyPluginFilter,
+  isPluginFilterId,
+} from './pluginEffects';
 import { gaussianBlurRust, isRustWasmReady } from './rustWasm';
 
 export type FilterId =
@@ -45,12 +51,14 @@ export type FilterId =
   | 'chromatic'
   | 'vignette'
   | 'glow'
-  | 'chroma-key';
+  | 'chroma-key'
+  // Pyrochild & BoltBait Plugin Packs
+  | PluginFilterId;
 
 export interface FilterParamDef {
   key: string;
   label: string;
-  type: 'slider' | 'color' | 'toggle' | 'select';
+  type: 'slider' | 'color' | 'toggle' | 'select' | 'text';
   min?: number;
   max?: number;
   step?: number;
@@ -62,7 +70,8 @@ export interface FilterParamDef {
 export interface FilterDefinition {
   id: FilterId;
   name: string;
-  category: 'adjustments' | 'blur' | 'sharpen' | 'distort' | 'noise' | 'stylize' | 'render';
+  pack?: 'pyrochild' | 'boltbait';
+  category: 'adjustments' | 'blur' | 'sharpen' | 'distort' | 'noise' | 'stylize' | 'render' | 'object' | 'photo' | 'selection';
   description: string;
   isAdjustmentLayerCapable?: boolean;
   params: FilterParamDef[];
@@ -685,6 +694,7 @@ export const FILTER_DEFINITIONS: Record<FilterId, FilterDefinition> = {
       { key: 'softness', label: 'Edge Feather', type: 'slider', min: 0, max: 60, step: 1, defaultValue: 12 },
     ],
   },
+  ...PLUGIN_FILTER_DEFINITIONS,
 };
 
 export function getDefaultFilterParams(id: FilterId): Record<string, number | string | boolean> {
@@ -1920,6 +1930,8 @@ export function renderFilterPreview(
       if (dist <= tol) res[i + 3] = 0;
       else if (soft > 0 && dist < tol + soft) res[i + 3] = Math.round(src[i + 3] * ((dist - tol) / soft));
     }
+  } else if (isPluginFilterId(filterId)) {
+    applyPluginFilter(filterId, sourceCanvas, src, res, w, h, params, selection, gaussianBlurData);
   }
 
   // Respect selection mask if active

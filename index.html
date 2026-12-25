@@ -30,6 +30,9 @@
           r.setAttribute('data-shadows', String(s.enableShadows !== false));
           r.setAttribute('data-transitions', String(s.enableSmoothTransitions !== false));
           r.setAttribute('data-checker', s.checkerSize || 'medium');
+          r.setAttribute('data-layout-mode', s.layoutMode || 'auto');
+          var sc = typeof s.uiScale === 'number' ? Math.min(1.35, Math.max(0.8, s.uiScale)) : 1;
+          r.style.setProperty('--ui-scale', String(sc));
           r.style.setProperty('--boot-surface', surfaces[accent]);
         } catch (e) {}
       })();
