@@ -856,7 +856,13 @@ export function App() {
   const handleDropDock = useCallback((id: string, zone: DockSide, index: number) => {
     setWinStates((prev) => {
       const wid = id as WindowId;
-      const others = (Object.keys(prev) as WindowId[])
+      const visibleIds: WindowId[] = ([
+        !hiddenPanels.color ? 'color' : null,
+        !hiddenPanels.adjustments ? 'adjustments' : null,
+        !hiddenPanels.layers ? 'layers' : null,
+        railDrawer ? 'drawer' : null,
+      ].filter(Boolean) as WindowId[]);
+      const others = visibleIds
         .filter((k) => k !== wid && !prev[k].floating && prev[k].dockZone === zone)
         .sort((a, b) => prev[a].order - prev[b].order);
       const at = Math.max(0, Math.min(index, others.length));
@@ -869,7 +875,7 @@ export function App() {
       });
       return next;
     });
-  }, []);
+  }, [hiddenPanels, railDrawer]);
 
   const setWinFor = useCallback(
     (id: WindowId) => (s: FloatingWinRect) =>
