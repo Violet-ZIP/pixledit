@@ -18,8 +18,9 @@ A fast, 100% local, ad-free, account-free, open-source browser image editor — 
 
 - **Layers, Masks & Compositing** — Raster, Vector/Shape, Text, Adjustment, Fill, and Smart Object layers; Groups, Layer/Clipping/Quick Masks, 27 Blend Modes, Blend If, and non-destructive Layer Styles (`fx`).
 - **Selections & Isolation** — Marquee, Lasso/Polygonal/Magnetic Lasso, Magic Wand, Quick Selection, Color Range, Focus Area, and Select & Mask.
-- **Adjustments & Filters** — Levels, Curves, Hue/Saturation, Vibrance, Color Balance, Black & White, 3D LUTs, Clarity & Dehaze, Camera Raw Filter, Liquify, Blur Gallery, Sharpen, Distort, and Noise filters.
-- **Painting, Retouching & Typography** — Brush engine with dynamics & symmetry guides, Clone Stamp, Healing/Spot Healing/Patch, Dodge/Burn/Sponge, Pen & Shape tools, and true live WYSIWYG text with PC font support, Outline, Blur, Glossy, Shadow, and Warp.
+- **Adjustments & Effects (+ Pyrochild & BoltBait Packs)** — Levels, Curves, Hue/Saturation, Vibrance, Color Balance, Black & White+, Combined Adjustments, Transparency, 3D LUTs, Clarity & Dehaze, Camera Raw, Liquify, plus ported **Pyrochild** (Outline Object, Jitter, Film, Splatter, Pixelate+, Borders 'N Shapes, Gradient Bars/Blocks, Twist+, Stitch, Random Shape Fill) and **BoltBait** (Dream, Bevel/Feather/Inner Shadow Object, Switch Alpha/Gray, Vignette+, Remove Dust, Meme Maker, Level Horizon, Flames, Calendar Creator, Bevel/Feather Selection) plugin packs.
+- **Painting, Retouching & Typography** — Brush engine with dynamics & symmetry guides, Clone Stamp, Healing/Spot Healing/Patch, Dodge/Burn/Sponge, Pen & Shape tools, and true live WYSIWYG text with **custom local font uploads (`.ttf`, `.otf`, `.woff`, `.woff2` stored in browser)**, PC font scanning, Outline, Blur, Glossy, Shadow, and Warp.
+- **Customizable UI Scaling & Mobile / Tablet View** — adjustable UI scale (`80%–135%`), compact Material Design 3 Dark layout, and dedicated M3 Mobile/Tablet view with bottom navigation bar, modal bottom sheets, and pinch-to-zoom.
 - **File I/O & Animation** — Open/Export PNG, JPEG, WebP, layered `.psd`, `.pxe` projects, SVG, Save for Web, Batch Processor, and Frame Animation GIF export.
 
 ## Local Development
